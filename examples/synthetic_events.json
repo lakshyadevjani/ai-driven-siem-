@@ -1,0 +1,166 @@
+[
+  {
+    "id": "EV-001",
+    "timestamp": "2026-01-01T09:00:00+00:00",
+    "kind": "auth_success",
+    "src": "192.0.2.20",
+    "target": "analyst@demo",
+    "message": "Routine sign-in"
+  },
+  {
+    "id": "EV-002",
+    "timestamp": "2026-01-01T09:00:03+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Authentication failed"
+  },
+  {
+    "id": "EV-003",
+    "timestamp": "2026-01-01T09:00:11+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Authentication failed"
+  },
+  {
+    "id": "EV-004",
+    "timestamp": "2026-01-01T09:00:19+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Authentication failed"
+  },
+  {
+    "id": "EV-005",
+    "timestamp": "2026-01-01T09:00:27+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Authentication failed"
+  },
+  {
+    "id": "EV-006",
+    "timestamp": "2026-01-01T09:00:35+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Authentication failed"
+  },
+  {
+    "id": "EV-007",
+    "timestamp": "2026-01-01T09:00:46+00:00",
+    "kind": "auth_success",
+    "src": "198.51.100.44",
+    "target": "ops@demo",
+    "message": "Successful authentication"
+  },
+  {
+    "id": "EV-008",
+    "timestamp": "2026-01-01T09:01:20+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 22
+  },
+  {
+    "id": "EV-009",
+    "timestamp": "2026-01-01T09:01:23+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 80
+  },
+  {
+    "id": "EV-010",
+    "timestamp": "2026-01-01T09:01:26+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 443
+  },
+  {
+    "id": "EV-011",
+    "timestamp": "2026-01-01T09:01:29+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 445
+  },
+  {
+    "id": "EV-012",
+    "timestamp": "2026-01-01T09:01:32+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 5432
+  },
+  {
+    "id": "EV-013",
+    "timestamp": "2026-01-01T09:01:35+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 8080
+  },
+  {
+    "id": "EV-014",
+    "timestamp": "2026-01-01T09:01:38+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 8443
+  },
+  {
+    "id": "EV-015",
+    "timestamp": "2026-01-01T09:01:41+00:00",
+    "kind": "connection",
+    "src": "203.0.113.77",
+    "target": "192.0.2.10",
+    "message": "Fictional connection metadata",
+    "port": 9000
+  },
+  {
+    "id": "EV-016",
+    "timestamp": "2026-01-01T09:01:50+00:00",
+    "kind": "connection",
+    "src": "192.0.2.20",
+    "target": "192.0.2.10",
+    "message": "Routine web connection",
+    "port": 443
+  },
+  {
+    "id": "EV-017",
+    "timestamp": "2026-01-01T09:01:53+00:00",
+    "kind": "connection",
+    "src": "192.0.2.20",
+    "target": "192.0.2.10",
+    "message": "Routine web connection",
+    "port": 443
+  },
+  {
+    "id": "EV-018",
+    "timestamp": "2026-01-01T09:01:56+00:00",
+    "kind": "connection",
+    "src": "192.0.2.20",
+    "target": "192.0.2.10",
+    "message": "Routine web connection",
+    "port": 443
+  },
+  {
+    "id": "EV-019",
+    "timestamp": "2026-01-01T09:01:59+00:00",
+    "kind": "connection",
+    "src": "192.0.2.20",
+    "target": "192.0.2.10",
+    "message": "Routine web connection",
+    "port": 443
+  }
+]

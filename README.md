@@ -1,146 +1,106 @@
-# AI-Driven SIEM
+# AI-driven SIEM — security monitoring & investigation lab
 
-A single-host security-monitoring prototype that brings system metrics, network metadata,
-event logs, and AI-assisted analysis into a web dashboard.
+A local-first, single-host security monitoring prototype built in Python. Explore a complete SOC triage exercise using fictional authentication and connection events, then optionally monitor metadata on your own machine.
 
-> This is an academic prototype, not a production or enterprise SIEM. It does not collect
-> telemetry from remote hosts or automatically block threats.
+This is an academic project, **not** an enterprise or production SIEM. Correlation rules produce investigation candidates, not proof of compromise.
 
-## Project at a glance
+![Synthetic incident investigation console](screenshot.png)
 
-The application collects CPU, memory, and disk metrics with `psutil` and optional GPU
-information with `GPUtil`. Scapy captures IPv4 TCP/UDP packet metadata visible to the app.
-The Flask backend stores records in SQLite and serves a dashboard with live updates,
-network/log tables, and an AI chat panel.
+*Actual screenshot of the synthetic lab; no real host or network data is shown.*
+
+## What you can demonstrate
+
+- **Synthetic SOC lab**: 19 labelled fictional events, three deterministic alerts, evidence-linked investigation and persistent status/analyst notes.
+- **Local monitoring**: CPU, memory and disk metrics; optional Scapy IPv4 TCP/UDP connection metadata, with no payload storage or mandatory external lookups.
+- **Optional AI assistant**: explicit user-entered questions via Groq or local Ollama. Rules and triage operate without an API key.
+- **Security controls**: hashed passwords, session and CSRF protection, bounded authentication/chat requests, strict browser security headers, local-only default bind, SQL parameters and non-root container build.
+- **Engineering**: SQLite, Flask, Gunicorn, Docker Compose, GitHub Actions, optional Jenkins build pipeline, automated tests.
+
+## Quick start — no keys, no capture
+
+Requirements: Python 3.12, Git. The dashboard uses local assets, so after installing packages it works offline.
+
+```powershell
+git clone https://github.com/lakshyadevjani/ai-driven-siem-.git
+cd ai-driven-siem-
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app_groq.py
+```
+
+Linux/macOS: activate with `source .venv/bin/activate` instead. Open <http://127.0.0.1:5000/register>, create a local account, then sign in. No default password. The demo database is `data/demo.db`; it does not inspect the real host or share the live database.
+
+### 3-minute investigation
+
+1. Open the three seeded incidents. The data is generated, not captured.
+2. Select **Successful login after repeated failures**. Correlate the five preceding failed attempts and subsequent success using evidence IDs.
+3. Mark it **Investigating**, note how you would verify the account owner and session, and save.
+4. Reload the dashboard: the status and note persist. Compare the separate network anomaly.
+5. Review the benign events as a negative control. No automated blocking or external requests occur.
+
+| Rule | Finding | Demo threshold |
+|---|---|---|
+| AUTH-001 | Repeated failed authentication | ≥5 failures for the same source/account within 60 seconds |
+| AUTH-002 | Success after repeated failures | Success for the same source/account within the failure window |
+| NET-001 | Multiple destination ports contacted | ≥8 distinct ports for the same source/destination within 60 seconds |
+
+These thresholds are illustrative, not tuned for a production network. Rules alert once per rule/source/target in this fixed fixture; they are not a continuous live correlation engine. Legitimate users or authorized infrastructure scans can produce similar patterns. See [investigation guide](docs/SOC_INVESTIGATION.md).
+
+## Architecture
 
 ```text
-Host metrics ─┐
-              ├─> Flask + Socket.IO ─> SQLite ─> Browser dashboard
-Packet metadata┘          ├─> Groq API (chat and analysis)
-                          └─> Ollama (local AI notifications)
+Synthetic JSON events ──> offline correlation ──> SQLite alerts + evidence
+                                                     │
+Optional local metrics / IPv4 metadata ──> SQLite ──> Flask JSON API
+                                                     │
+                                        Authenticated dashboard (5s polling)
+                                                     │
+                         Explicit questions only ───> optional Groq/Ollama
 ```
 
-### Main technologies
+The previous unused SecIDS-CNN download/loading path is removed from startup (it was never wired to packet classification). TensorFlow is no longer required. The old socket-based client publishing path is replaced by read-only polling; data no longer streams to Groq automatically. Unverified external IP enrichment is disabled: reputation is labelled **Not checked**.
 
-- **Backend:** Python, Flask, Flask-SocketIO
-- **Monitoring/capture:** psutil, GPUtil, Scapy
-- **Storage:** SQLite
-- **AI:** Groq API, Ollama, TensorFlow/Keras, Hugging Face Hub
-- **Frontend:** HTML/Jinja, Tailwind CSS, Chart.js, Socket.IO
-- **Deployment:** Docker Compose, Jenkins, GitHub
+## Docker (local demonstration)
 
-## Run the application with Docker
-
-Prerequisites: Docker Desktop with Linux containers and Docker Compose.
-
-1. In PowerShell, from the project directory:
-
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
-   ```
-
-2. Set `GROQ_API_KEY` to your own Groq API key and `FLASK_SECRET_KEY` to a private random
-   value. `HF_TOKEN` is optional for the public model. Never commit or share `.env`.
-
-   Generate a Flask secret locally:
-
-   ```powershell
-   python -c "import secrets; print(secrets.token_urlsafe(32))"
-   ```
-
-3. Build and start the services:
-
-   ```powershell
-   docker compose up --build -d
-   docker compose ps
-   ```
-
-   First startup may take several minutes: Docker downloads application dependencies and
-   the Ollama `llama3.2` model.
-
-4. Open the app:
-
-   - Create an account: <http://localhost:5000/register>
-   - Sign in: <http://localhost:5000/login>
-   - Dashboard: <http://localhost:5000/>
-
-   There is no default username or password.
-
-Useful commands:
+Copy `.env.example` to `.env` and run:
 
 ```powershell
-docker compose logs -f siem
+Copy-Item .env.example .env
+docker compose up --build -d siem
 docker compose ps
-docker compose down
 ```
 
-`docker compose down` preserves named volumes. Avoid `docker compose down --volumes` unless
-you intend to remove the SQLite data, Ollama model, and Jenkins configuration.
+Open <http://127.0.0.1:5000/register>. The service binds only to loopback, drops Linux capabilities and does not enable packet capture. The `siem_data` named volume persists data. Do not remove volumes to troubleshoot.
 
-## Jenkins
+**Upgrading an existing installation:** prior versions ran as root and used `system_metrics.db`. Back up the database and named volume before upgrading. The new demo uses its own DB and a non-root UID/GID 10001; an old root-owned volume may need an administrator to migrate/correct ownership before mounting it. No automatic migration or deletion of old volumes occurs. For a prior native install, set `DATA_DIR` to its original directory to use its database in live mode.
 
-Jenkins is included in the Compose configuration and is available at
-<http://localhost:8081>.
+## Optional live monitoring — trusted local environment only
 
-1. Retrieve the initial administrator password:
+Copy the example env file, set `SIEM_MODE=live`, `SIEM_ALLOW_REGISTRATION=0`, and set a private random `FLASK_SECRET_KEY` (generate locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"`). Create an operator account using `python app_groq.py --create-user`, then start `python app_groq.py`. Docker operators can create the account with `docker compose exec siem python app_groq.py --create-user`.
 
-   ```powershell
-   docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
-   ```
+The native app can optionally collect IPv4 TCP/UDP source/destination/port records on a network/interface you are authorized to monitor: set `SIEM_CAPTURE=1` and arrange OS-specific capture permissions/libpcap or Npcap. Capture is **off by default** and disabled in Compose. No payload capture, geolocation, blacklist requests or remote machine monitoring. Windows Docker Desktop sees only its container/VM environment. Live metrics have bounded persistence; the most recent 5,000 rows per live table are retained once new samples arrive. Back up existing logs before switching an old database into live mode.
 
-2. Complete the Jenkins setup and install the Pipeline and Credentials Binding plugins.
-3. Create a Pipeline job pointing at this GitHub repository, branch `*/main`, with script
-   path `Jenkinsfile`.
-4. Add two **Secret text** credentials in Jenkins' **System → Global** store:
+All signed-in local operators share the same local lab data. Do not expose the service to an untrusted network or use it as a multi-tenant hosted system. For local HTTPS deployments only, set `SIEM_SECURE_COOKIE=1`. Keep `.env` and data private.
 
-   | Credential ID | Value |
-   |---|---|
-   | `groq-api-key` | Your Groq API key |
-   | `flask-secret-key` | A long random Flask secret |
+## Optional AI
 
-The pipeline checks out the code, validates Docker Compose, builds the SIEM image, and
-deploys the stack from `main`. It does not currently run a full automated test suite.
+Set `SIEM_AI_PROVIDER=groq` and supply your own `GROQ_API_KEY` and compatible `GROQ_MODEL`, or use `SIEM_AI_PROVIDER=ollama` with a configured local model. For Docker Ollama: `docker compose --profile ai up -d`, then `docker compose exec ollama ollama pull llama3.2`. Only explicit chat text is sent; no automatic raw telemetry/context. Do not enter secrets or private logs. AI is advisory and may be incorrect.
 
-**Jenkins security:** Jenkins can access the Docker socket, which gives it broad control
-over Docker on this machine. It is bound to localhost; keep its credentials private and do
-not expose Jenkins or the Docker socket to an untrusted network.
-
-## Data and configuration
-
-Docker Compose uses named volumes:
-
-- `siem_data` — SQLite database at `/app/data/system_metrics.db`
-- `ollama_data` — downloaded Ollama model
-- `jenkins_data` — Jenkins configuration and credentials
-
-The database contains `users`, `metrics`, `logs`, and `network_requests` tables. User
-passwords are stored as hashes.
-## Known limitations
-
-- The project monitors one application environment; it is not a multi-host SIEM.
-- The SecIDS-CNN model can be loaded, but **CNN classification is not connected to live
-  packet processing**.
-- Docker Desktop on Windows may not expose all physical-host network traffic to the
-  container. Metrics in Docker may also reflect the container/VM environment rather than
-  every Windows host metric.
-- Groq and IP enrichment use external services. Treat logs and network information as
-  sensitive.
-- The app uses Flask's development server and is not hardened for public production use.
-  Keep it on a trusted network and do not expose it directly to the internet.
-- AI output is advisory; the app does not perform autonomous threat response.
-
-## Troubleshooting
-
-Check Docker Desktop and the app:
+## Tests & CI
 
 ```powershell
-docker desktop status
-docker info
-docker compose ps
-docker compose logs --tail 80 siem
-curl.exe -I --max-time 20 http://127.0.0.1:5000/login
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+node --check static/dashboard.js
 ```
 
-If Docker Desktop reports a WSL startup error, resolve the Docker/WSL engine issue before
-debugging the Flask app. Back up data before resetting Docker or removing volumes.
+Local validation: 14 automated tests, real Gunicorn HTTP smoke, and Chromium desktop/mobile investigation flows passed. The suite covers correlation thresholds, evidence, benign events, authentication, CSRF, limits, triage persistence, live/demo separation, and opt-in AI privacy. GitHub Actions also builds and checks the container health endpoint. The optional Jenkins profile provides a localhost-only Jenkins server (`docker compose --profile jenkins up -d`); the Jenkinsfile now tests, builds and smoke-checks instead of automatically deploying on every change. Docker socket access gives Jenkins powerful local permissions; never expose it to an untrusted network.
+
+## Limitations
+
+- No production readiness claim, remote collectors, live incident correlation, trained ML classification or automated response.
+- The default lab has simulated metrics and event data; no model evaluation or real-world detection accuracy is claimed.
+- Live-mode native packet capture and external AI providers require a separate real-environment validation. No external integration is required by the offline test suite.
+- Local single-process rate controls are not a production rate-limiting service; use one worker. Local account registration is intended for a trusted lab, not an Internet-facing service.
+- Read [SECURITY.md](SECURITY.md) for the trust boundary.

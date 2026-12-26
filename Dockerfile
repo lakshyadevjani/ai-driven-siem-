@@ -1,19 +1,17 @@
-FROM python:3.12-slim
-
-ENV PYTHONUNBUFFERED=1 \
-    TF_CPP_MIN_LOG_LEVEL=2 \
-    DATA_DIR=/app/data
-
+FROM python:3.12-slim AS base
+ENV PYTHONUNBUFFERED=1 DATA_DIR=/app/data
 WORKDIR /app
-
-RUN apt-get update && apt-get install -y --no-install-recommends libpcap0.8 \
-    && rm -rf /var/lib/apt/lists/*
-
+RUN groupadd -g 10001 siem && useradd -m -u 10001 -g siem siem \
+    && mkdir -p /app/data && chown siem:siem /app/data
 COPY requirements.txt .
-RUN pip install --no-cache-dir --retries 10 --timeout 300 -r requirements.txt
-
-COPY . .
-RUN mkdir -p /app/data
-
+RUN pip install --no-cache-dir --retries 5 -r requirements.txt
+COPY --chown=siem:siem . .
+FROM base AS test
+RUN pip install --no-cache-dir -r requirements-dev.txt
+USER siem
+RUN python -m pytest -q -p no:cacheprovider
+FROM base AS runtime
+USER siem
 EXPOSE 5000
-CMD ["python", "app_groq.py"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health',timeout=3)"]
+CMD ["gunicorn", "--workers", "1", "--threads", "4", "--bind", "0.0.0.0:5000", "app_groq:create_app()"]
