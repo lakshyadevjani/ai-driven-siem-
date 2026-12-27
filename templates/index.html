@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='siem.css') }}">
   <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </head>
-<body data-mode="{{ mode }}">
+<body data-mode="{{ mode }}" data-ingest-enabled="{{ 'yes' if ingest_enabled else 'no' }}">
 <header class="topbar">
   <div class="brand"><span class="brandmark" aria-hidden="true">SI</span><div><b>AI-driven SIEM</b><small>Single-host security console</small></div></div>
   <span class="mode"><i></i>{{ 'Synthetic lab' if mode == 'demo' else 'Local monitoring' }}</span>
@@ -15,7 +15,7 @@
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow">Security operations</p><h1>Investigation console</h1><p class="muted">{{ 'Fictional authentication and network events. No live traffic or host information is collected in this mode.' if mode == 'demo' else 'Monitor local system metrics and opt-in IPv4 packet metadata. Synthetic detections are available only in demo mode.' }}</p></div>
+    <div><p class="eyebrow">Security operations</p><h1>Investigation console</h1><p class="muted">{{ 'Fictional authentication and network events. No live traffic or host information is collected in this mode.' if mode == 'demo' else 'Monitor local system metrics and opt-in IPv4 packet metadata. Normalized log ingestion is separately opt-in; local capture is not automatically correlated.' }}</p></div>
     <span id="connection" role="status" class="muted">Connecting…</span>
   </section>
   <section class="stat-grid" aria-label="Investigation summary">
@@ -36,6 +36,21 @@
       <div id="incident-detail"><p class="muted">Select an incident to inspect its evidence or record an investigation decision.</p></div>
     </section>
   </div>
+  {% if ingest_enabled %}
+  <section class="panel">
+    <h2>Ingest normalized logs</h2>
+    <p class="muted">JSON array or JSONL; 1–100 events, 16 KiB, 2,000 stored events. Append unique IDs in UTC event-time order. No raw messages or credentials. {% if mode == 'demo' %}Only fictional @demo aliases and documentation IPv4 addresses.{% else %}Local metadata only. Do not expose this console to the internet.{% endif %}</p>
+    <form id="ingest-form" class="triage"><label>Normalized events<textarea id="ingest-input" rows="6" maxlength="16384" spellcheck="false" required></textarea></label>
+      <div class="ingest-actions">{% if mode == 'demo' %}<button id="load-example" type="button" class="secondary">Load example batch</button>{% endif %}<button id="ingest-submit" type="submit">Ingest &amp; correlate</button><label>Choose JSON / JSONL file<input id="ingest-file" type="file" accept=".json,.jsonl,.ndjson"></label></div>
+      <p id="ingest-status" role="status" class="muted"></p>
+    </form><p id="normalized-count" class="muted"></p>
+    <div class="scroll-table"><table><thead><tr><th>UTC time</th><th>Event</th><th>Source</th><th>Target</th><th>Port</th></tr></thead><tbody id="normalized-logs"></tbody></table></div>
+  </section>
+  {% endif %}
+  <section class="panel"><h2>Detection evaluation</h2><p class="muted">Independent, manually labeled synthetic scenarios; any candidate alert counts as a positive. Not a production accuracy estimate.</p>
+    <div id="evaluation-summary" class="stat-grid"></div><p id="evaluation-counts"></p>
+    <details><summary>Rule breakdown and misclassifications</summary><div class="scroll-table"><table><thead><tr><th>Focus rule</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th></tr></thead><tbody id="evaluation-rules"></tbody></table></div><div class="scroll-table"><table><thead><tr><th>Scenario</th><th>Expected</th><th>Outcome</th><th>Matched rules</th></tr></thead><tbody id="evaluation-misses"></tbody></table></div></details>
+  </section>
   <section class="panel metrics">
     <div class="section-head"><div><h2>System metrics</h2><p class="muted">{{ 'Illustrative values; not measurements of a real machine.' if mode == 'demo' else 'Local environment · refreshed every five seconds' }}</p></div><span id="system-summary" class="muted"></span></div>
     <div class="metric-grid">

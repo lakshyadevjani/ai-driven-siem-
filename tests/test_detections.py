@@ -41,3 +41,22 @@ def test_attack_mappings_are_hypotheses_and_seed_evidence_unchanged():
     assert alerts["AUTH-002"]["attack"]["id"] == "T1078"
     assert alerts["NET-001"]["attack"]["id"] == "T1046"
     assert all(a["attack"]["url"].startswith("https://attack.mitre.org/techniques/") for a in alerts.values())
+
+
+def test_new_rules_and_repeat_cooldown():
+    from datetime import datetime, timedelta
+    from ingestion import normalize_batch
+    extra = normalize_batch(json.loads((Path(__file__).parents[1] / "examples/additional_events.json").read_text()))
+    alerts = detect(EVENTS + extra)
+    assert len(alerts) == 6
+    assert {a["rule"] for a in alerts} == {"AUTH-001", "AUTH-002", "NET-001", "AUTH-003", "AUTH-004", "NET-002"}
+    assert [len(a["evidence"]) for a in alerts[-3:]] == [5, 4, 5]
+    repeat = [dict(e, id="R-"+e["id"], timestamp=(datetime.fromisoformat(e["timestamp"])+timedelta(minutes=10)).isoformat()) for e in extra]
+    assert len(detect(EVENTS + extra + repeat)) == 9
+
+
+def test_evaluation_includes_misses():
+    from evaluation import evaluate
+    m = evaluate()["metrics"]
+    assert (m["tp"],m["fp"],m["tn"],m["fn"]) == (12,6,12,6)
+    assert m["count"] == 36 and m["accuracy"] == 2/3

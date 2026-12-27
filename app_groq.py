@@ -19,7 +19,9 @@ import requests
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, render_template, redirect, session, url_for, flash, abort
 from werkzeug.security import check_password_hash, generate_password_hash
-from detections import detect, attack_mapping
+from detections import detect, attack_mapping, event_order
+from ingestion import normalize_batch, merge_events, IngestError, MAX_EVENTS
+from evaluation import evaluate
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
@@ -46,6 +48,7 @@ def create_app(config=None):
         SECRET_KEY=secret or secrets.token_hex(32),
         SIEM_MODE=mode, DATA_DIR=data_dir,
         DB_PATH=None, CAPTURE=enabled("SIEM_CAPTURE"),
+        LIVE_INGEST=enabled("SIEM_LIVE_INGEST"),
         ALLOW_REGISTRATION=enabled("SIEM_ALLOW_REGISTRATION", "1" if mode == "demo" else "0"),
         AI_PROVIDER=os.getenv("SIEM_AI_PROVIDER", "disabled").lower(),
         GROQ_API_KEY=os.getenv("GROQ_API_KEY", ""),
@@ -67,6 +70,8 @@ def create_app(config=None):
         raise RuntimeError("Live mode requires a private FLASK_SECRET_KEY of at least 32 characters")
     if mode == "demo" and app.config["CAPTURE"]:
         raise ValueError("Packet capture is only available in explicitly configured live mode")
+    ingest_enabled = mode == "demo" or app.config["LIVE_INGEST"]
+    event_table = "demo_events" if mode == "demo" else "ingested_events"
     db_path = Path(app.config["DB_PATH"] or Path(app.config["DATA_DIR"]) /
                    ("demo.db" if mode == "demo" else "system_metrics.db"))
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,6 +101,7 @@ def create_app(config=None):
         CREATE TABLE IF NOT EXISTS metrics (id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP, cpu REAL, memory REAL, disk REAL, network INTEGER);
         CREATE TABLE IF NOT EXISTS demo_events (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS ingested_events (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, payload TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'Open', note TEXT NOT NULL DEFAULT '', updated_at TEXT);
         CREATE TABLE IF NOT EXISTS alert_reviews (
@@ -111,7 +117,9 @@ def create_app(config=None):
             demo = json.loads((ROOT / "examples/synthetic_events.json").read_text(encoding="utf-8"))
             for event in demo:
                 conn.execute("INSERT OR IGNORE INTO demo_events VALUES (?,?)", (event["id"], json.dumps(event)))
-            for alert in detect(demo):
+        if ingest_enabled:
+            stored = [json.loads(row["payload"]) for row in conn.execute(f"SELECT payload FROM {event_table}")]
+            for alert in detect(stored):
                 conn.execute("INSERT OR IGNORE INTO alerts(id,payload) VALUES (?,?)", (alert["id"], json.dumps(alert)))
 
     def save_log(message):
@@ -241,7 +249,7 @@ def create_app(config=None):
     @app.get("/")
     @login_required
     def home():
-        return render_template("index.html", mode=mode, provider=app.config["AI_PROVIDER"])
+        return render_template("index.html", mode=mode, provider=app.config["AI_PROVIDER"], ingest_enabled=ingest_enabled)
 
     def page():
         try:
@@ -276,10 +284,15 @@ def create_app(config=None):
                                   (PAGE_SIZE, offset)).fetchall()
         return [dict(row) for row in result]
 
+    def normalized_events(conn=None):
+        if conn is None:
+            with db() as owned:
+                return normalized_events(owned)
+        return sorted((json.loads(row["payload"]) for row in conn.execute(
+            f"SELECT payload FROM {event_table}")), key=event_order)
+
     def demo_events():
-        with db() as conn:
-            return [json.loads(row["payload"]) for row in conn.execute(
-                "SELECT payload FROM demo_events ORDER BY id")]
+        return normalized_events()
 
     @app.get("/logs")
     @login_required
@@ -338,6 +351,8 @@ def create_app(config=None):
     @app.get("/api/alerts")
     @login_required
     def alerts():
+        if not ingest_enabled:
+            return jsonify([])
         with db() as conn:
             result = conn.execute("SELECT * FROM alerts ORDER BY json_extract(payload,'$.timestamp') DESC").fetchall()
             return jsonify([alert_view(conn, row) for row in result])
@@ -346,26 +361,71 @@ def create_app(config=None):
     @app.get("/api/events")
     @login_required
     def events():
-        return jsonify(demo_events() if mode == "demo" else [])
+        return jsonify(normalized_events() if ingest_enabled else [])
+
+
+    @app.get("/api/evaluation")
+    @login_required
+    def evaluation():
+        # Entirely fictional independent examples; never evaluate or label user logs.
+        return jsonify(evaluate())
+
+
+    @app.get("/api/example-batch")
+    @login_required
+    def example_batch():
+        if mode != "demo":
+            abort(404)
+        return jsonify(json.loads((ROOT / "examples/additional_events.json").read_text(encoding="utf-8")))
+
+
+    @app.post("/api/events/ingest")
+    @login_required
+    def ingest_events():
+        if not ingest_enabled:
+            return jsonify(error="Normalized live ingestion is disabled. Enable SIEM_LIVE_INGEST locally."), 403
+        if rate_limited(("ingest", session["user_id"]), 12, 60):
+            return jsonify(error="Ingestion rate limit reached. Wait before retrying."), 429
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict) or set(body) != {"events"}:
+            return jsonify(error="Send a JSON object containing only an events array."), 400
+        try:
+            batch = normalize_batch(body["events"], synthetic=mode == "demo")
+            with db() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                stored = normalized_events(conn)
+                merged, fresh, duplicates = merge_events(stored, batch)
+                for event in fresh:
+                    conn.execute(f"INSERT INTO {event_table}(id,payload) VALUES (?,?)",
+                                 (event["id"], json.dumps(event)))
+                new_alerts = 0
+                for alert in detect(merged):
+                    cursor = conn.execute("INSERT OR IGNORE INTO alerts(id,payload) VALUES (?,?)",
+                                          (alert["id"], json.dumps(alert)))
+                    new_alerts += cursor.rowcount
+            return jsonify(accepted=len(fresh),duplicates=duplicates,new_alerts=new_alerts,
+                           total_events=len(merged),capacity=MAX_EVENTS)
+        except (IngestError, UnicodeError) as exc:
+            return jsonify(error=str(exc)), 400
 
 
     @app.get("/api/alerts/<alert_id>/report")
     @login_required
     def alert_report(alert_id):
-        if mode != "demo":
+        if not ingest_enabled:
             abort(404)
         with db() as conn:
             row = conn.execute("SELECT * FROM alerts WHERE id=?", (alert_id,)).fetchone()
             if row is None:
                 abort(404)
             alert = alert_view(conn, row)
-            stored = [json.loads(r["payload"]) for r in conn.execute("SELECT payload FROM demo_events")]
+            stored = normalized_events(conn)
         evidence = set(alert["evidence"])
         timeline = sorted(
             ({**e, "matched_evidence": e["id"] in evidence} for e in stored
              if e["id"] in evidence or (e["src"] == alert["source"] and e["target"] == alert["target"])),
-            key=lambda e: (e["timestamp"], e["id"]))
-        response = jsonify(schema="siem-incident-report-v1", data_mode="synthetic",
+            key=event_order)
+        response = jsonify(schema="siem-incident-report-v1", data_mode="synthetic" if mode == "demo" else "local-normalized",
                            warning="Candidate finding; not proof of an attack. Analyst notes may be sensitive.",
                            generated_at=timestamp(), alert=alert, timeline=timeline)
         response.headers["Content-Disposition"] = f'attachment; filename="siem-incident-{row["id"]}.json"'
@@ -375,6 +435,8 @@ def create_app(config=None):
     @app.post("/api/alerts/<alert_id>")
     @login_required
     def update_alert(alert_id):
+        if not ingest_enabled:
+            abort(404)
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             abort(400)

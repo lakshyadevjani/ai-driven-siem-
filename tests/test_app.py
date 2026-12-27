@@ -156,3 +156,52 @@ def test_false_positive_audit_and_report(app):
         sess["user_id"] = 1
     saved = c2.get(base + "/report").json
     assert saved["alert"]["status"] == "False positive" and len(saved["alert"]["review_history"]) == 2
+
+
+def test_ingestion_is_atomic_idempotent_and_preserves_reviews(app):
+    c=authenticated(app)
+    base=c.get("/api/events").json
+    seed=c.get("/api/alerts").json[0]
+    assert post(c,"/api/alerts/"+seed["id"],{"status":"Investigating","note":"Original review"}).status_code==200
+    extra=c.get("/api/example-batch").json
+    assert len(extra)==14
+    assert c.post("/api/events/ingest",json={"events":extra}).status_code==400
+    assert app.test_client().post("/api/events/ingest",json={"events":extra}).status_code in (400,401)
+    assert post(c,"/api/events/ingest",{"events":[extra[0],dict(extra[1],src="8.8.8.8")]}).status_code==400
+    assert c.get("/api/events").json==base
+    result=post(c,"/api/events/ingest",{"events":extra})
+    assert result.status_code==200 and result.json["accepted"]==14 and result.json["new_alerts"]==3
+    assert result.json["total_events"]==33
+    dup=post(c,"/api/events/ingest",{"events":extra}).json
+    assert dup["accepted"]==0 and dup["duplicates"]==14 and dup["new_alerts"]==0
+    assert post(c,"/api/events/ingest",{"events":[dict(extra[0],target="different@demo")]}).status_code==400
+    assert post(c,"/api/events/ingest",{"events":[dict(extra[0],id="late")]}).status_code==400
+    alerts=c.get("/api/alerts").json
+    assert len(alerts)==6 and next(a for a in alerts if a["id"]==seed["id"])["status"]=="Investigating"
+    distributed=next(a for a in alerts if a["rule"]=="AUTH-004")
+    report=c.get("/api/alerts/"+distributed["id"]+"/report").json
+    assert len({e["src"] for e in report["timeline"] if e["matched_evidence"]})==4
+    assert c.get("/api/evaluation").json["metrics"]["fn"]==6
+    reloaded=create_app(dict(app.config))
+    c2=reloaded.test_client()
+    with c2.session_transaction() as sess: sess["user_id"]=1
+    assert len(c2.get("/api/events").json)==33 and len(c2.get("/api/alerts").json)==6
+
+
+def test_live_ingestion_opt_in(tmp_path):
+    config={"TESTING":True,"SIEM_MODE":"live","DB_PATH":tmp_path/"live.db","ALLOW_REGISTRATION":False,"CAPTURE":False,"AI_PROVIDER":"disabled"}
+    app=create_app(dict(config,LIVE_INGEST=True))
+    app.extensions["siem_add_user"]("analyst","long-test-password")
+    c=app.test_client()
+    c.get("/login")
+    assert c.post("/login",data={"username":"analyst","password":"long-test-password","csrf_token":token(c)}).status_code==302
+    rows=[{"id":f"L{i}","timestamp":f"2026-01-01T09:00:0{i}Z","kind":"auth_failed","src":"10.0.0.1","target":"local-account"} for i in range(5)]
+    assert post(c,"/api/events/ingest",{"events":rows}).json["new_alerts"]==1
+    a=c.get("/api/alerts").json[0]
+    assert c.get("/api/alerts/"+a["id"]+"/report").json["data_mode"]=="local-normalized"
+    assert c.get("/api/example-batch").status_code==404
+    disabled=create_app(dict(config,LIVE_INGEST=False))
+    c2=disabled.test_client()
+    with c2.session_transaction() as sess: sess["user_id"]=1; sess["csrf"]="test-token"
+    assert post(c2,"/api/events/ingest",{"events":rows}).status_code==403
+    assert c2.get("/api/events").json==[]

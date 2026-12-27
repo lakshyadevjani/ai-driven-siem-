@@ -1,0 +1,105 @@
+[
+  {
+    "id": "AUTH-003-001",
+    "timestamp": "2026-01-02T12:00:00+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user0@demo"
+  },
+  {
+    "id": "AUTH-003-002",
+    "timestamp": "2026-01-02T12:00:03+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user1@demo"
+  },
+  {
+    "id": "AUTH-003-003",
+    "timestamp": "2026-01-02T12:00:06+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user2@demo"
+  },
+  {
+    "id": "AUTH-003-004",
+    "timestamp": "2026-01-02T12:00:09+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user3@demo"
+  },
+  {
+    "id": "AUTH-003-005",
+    "timestamp": "2026-01-02T12:00:12+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user4@demo"
+  },
+  {
+    "id": "AUTH-004-001",
+    "timestamp": "2026-01-02T12:02:00+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.20",
+    "target": "user@demo"
+  },
+  {
+    "id": "AUTH-004-002",
+    "timestamp": "2026-01-02T12:02:03+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.21",
+    "target": "user@demo"
+  },
+  {
+    "id": "AUTH-004-003",
+    "timestamp": "2026-01-02T12:02:06+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.22",
+    "target": "user@demo"
+  },
+  {
+    "id": "AUTH-004-004",
+    "timestamp": "2026-01-02T12:02:09+00:00",
+    "kind": "auth_failed",
+    "src": "198.51.100.23",
+    "target": "user@demo"
+  },
+  {
+    "id": "NET-002-001",
+    "timestamp": "2026-01-02T12:04:00+00:00",
+    "kind": "connection",
+    "src": "198.51.100.20",
+    "target": "192.0.2.30",
+    "port": 443
+  },
+  {
+    "id": "NET-002-002",
+    "timestamp": "2026-01-02T12:04:03+00:00",
+    "kind": "connection",
+    "src": "198.51.100.20",
+    "target": "192.0.2.31",
+    "port": 443
+  },
+  {
+    "id": "NET-002-003",
+    "timestamp": "2026-01-02T12:04:06+00:00",
+    "kind": "connection",
+    "src": "198.51.100.20",
+    "target": "192.0.2.32",
+    "port": 443
+  },
+  {
+    "id": "NET-002-004",
+    "timestamp": "2026-01-02T12:04:09+00:00",
+    "kind": "connection",
+    "src": "198.51.100.20",
+    "target": "192.0.2.33",
+    "port": 443
+  },
+  {
+    "id": "NET-002-005",
+    "timestamp": "2026-01-02T12:04:12+00:00",
+    "kind": "connection",
+    "src": "198.51.100.20",
+    "target": "192.0.2.34",
+    "port": 443
+  }
+]

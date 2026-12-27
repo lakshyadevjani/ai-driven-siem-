@@ -1,0 +1,1561 @@
+[
+  {
+    "id": "CASE-01",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": true,
+    "description": "Repeated credential guessing candidate (compact)",
+    "events": [
+      {
+        "id": "CASE-01-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-01-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-01-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-01-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-01-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-02",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": true,
+    "description": "Repeated credential guessing candidate (more observations)",
+    "events": [
+      {
+        "id": "CASE-02-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-02-007",
+        "timestamp": "2026-01-02T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-03",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": true,
+    "description": "Repeated credential guessing candidate (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-03-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-03-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-03-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-04",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": false,
+    "description": "Approved test account verification (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-04-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-04-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-04-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-04-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-04-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-05",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-05-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-06",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-06-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-06-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-06-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-06-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-06-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-07",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": true,
+    "description": "Simulated account misuse after failures (compact)",
+    "events": [
+      {
+        "id": "CASE-07-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-07-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-07-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-07-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-07-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-07-006",
+        "timestamp": "2026-01-02T12:00:15+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-08",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": true,
+    "description": "Simulated account misuse after failures (more observations)",
+    "events": [
+      {
+        "id": "CASE-08-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-007",
+        "timestamp": "2026-01-02T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-08-008",
+        "timestamp": "2026-01-02T12:00:28+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-09",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": true,
+    "description": "Simulated account misuse after failures (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-09-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-09-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-09-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-09-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-10",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": false,
+    "description": "Owner mistypes password then signs in (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-10-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-10-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-10-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-10-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-10-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-10-006",
+        "timestamp": "2026-01-02T12:00:15+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-11",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-11-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-11-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-12",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-12-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-12-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-12-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-12-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-12-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-12-006",
+        "timestamp": "2026-01-02T12:02:05+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-13",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": true,
+    "description": "Simulated broad credential guesses across aliases (compact)",
+    "events": [
+      {
+        "id": "CASE-13-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CASE-13-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CASE-13-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CASE-13-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CASE-13-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-14",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": true,
+    "description": "Simulated broad credential guesses across aliases (more observations)",
+    "events": [
+      {
+        "id": "CASE-14-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CASE-14-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CASE-14-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CASE-14-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CASE-14-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      },
+      {
+        "id": "CASE-14-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user5@demo"
+      },
+      {
+        "id": "CASE-14-007",
+        "timestamp": "2026-01-02T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user6@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-15",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": true,
+    "description": "Simulated broad credential guesses across aliases (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-15-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CASE-15-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CASE-15-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-16",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": false,
+    "description": "Shared client misconfiguration (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-16-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CASE-16-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CASE-16-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CASE-16-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CASE-16-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-17",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-17-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-18",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-18-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-18-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-18-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-18-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-18-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-19",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": true,
+    "description": "Simulated distributed guesses against one alias (compact)",
+    "events": [
+      {
+        "id": "CASE-19-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-19-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-19-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-19-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-20",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": true,
+    "description": "Simulated distributed guesses against one alias (more observations)",
+    "events": [
+      {
+        "id": "CASE-20-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-20-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-20-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-20-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-20-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.24",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-20-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.25",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-21",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": true,
+    "description": "Simulated distributed guesses against one alias (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-21-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-21-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-22",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": false,
+    "description": "Approved distributed identity test (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-22-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-22-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-22-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-22-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-23",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-23-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-24",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-24-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-24-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-24-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CASE-24-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CASE-25",
+    "focus_rule": "NET-001",
+    "expected_suspicious": true,
+    "description": "Simulated service enumeration on one host (compact)",
+    "events": [
+      {
+        "id": "CASE-25-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CASE-25-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CASE-25-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CASE-25-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CASE-25-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CASE-25-006",
+        "timestamp": "2026-01-02T12:00:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CASE-25-007",
+        "timestamp": "2026-01-02T12:00:18+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CASE-25-008",
+        "timestamp": "2026-01-02T12:00:21+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CASE-26",
+    "focus_rule": "NET-001",
+    "expected_suspicious": true,
+    "description": "Simulated service enumeration on one host (more observations)",
+    "events": [
+      {
+        "id": "CASE-26-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CASE-26-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CASE-26-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CASE-26-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CASE-26-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CASE-26-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CASE-26-007",
+        "timestamp": "2026-01-02T12:00:24+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CASE-26-008",
+        "timestamp": "2026-01-02T12:00:28+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      },
+      {
+        "id": "CASE-26-009",
+        "timestamp": "2026-01-02T12:00:32+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8008
+      },
+      {
+        "id": "CASE-26-010",
+        "timestamp": "2026-01-02T12:00:36+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8009
+      }
+    ]
+  },
+  {
+    "id": "CASE-27",
+    "focus_rule": "NET-001",
+    "expected_suspicious": true,
+    "description": "Simulated service enumeration on one host (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-27-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CASE-27-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CASE-27-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CASE-27-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CASE-27-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CASE-27-006",
+        "timestamp": "2026-01-02T12:02:05+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      }
+    ]
+  },
+  {
+    "id": "CASE-28",
+    "focus_rule": "NET-001",
+    "expected_suspicious": false,
+    "description": "Approved inventory scan (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-28-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CASE-28-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CASE-28-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CASE-28-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CASE-28-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CASE-28-006",
+        "timestamp": "2026-01-02T12:00:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CASE-28-007",
+        "timestamp": "2026-01-02T12:00:18+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CASE-28-008",
+        "timestamp": "2026-01-02T12:00:21+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CASE-29",
+    "focus_rule": "NET-001",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-29-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      }
+    ]
+  },
+  {
+    "id": "CASE-30",
+    "focus_rule": "NET-001",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-30-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-006",
+        "timestamp": "2026-01-02T12:02:05+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-007",
+        "timestamp": "2026-01-02T12:02:30+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-30-008",
+        "timestamp": "2026-01-02T12:02:55+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-31",
+    "focus_rule": "NET-002",
+    "expected_suspicious": true,
+    "description": "Simulated multi-host service discovery (compact)",
+    "events": [
+      {
+        "id": "CASE-31-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-31-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CASE-31-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CASE-31-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CASE-31-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-32",
+    "focus_rule": "NET-002",
+    "expected_suspicious": true,
+    "description": "Simulated multi-host service discovery (more observations)",
+    "events": [
+      {
+        "id": "CASE-32-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-002",
+        "timestamp": "2026-01-02T12:00:04+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-003",
+        "timestamp": "2026-01-02T12:00:08+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-004",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-005",
+        "timestamp": "2026-01-02T12:00:16+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-006",
+        "timestamp": "2026-01-02T12:00:20+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.35",
+        "port": 443
+      },
+      {
+        "id": "CASE-32-007",
+        "timestamp": "2026-01-02T12:00:24+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.36",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-33",
+    "focus_rule": "NET-002",
+    "expected_suspicious": true,
+    "description": "Simulated multi-host service discovery (sparse/incomplete telemetry)",
+    "events": [
+      {
+        "id": "CASE-33-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-33-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CASE-33-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-34",
+    "focus_rule": "NET-002",
+    "expected_suspicious": false,
+    "description": "Approved service availability check (similar pattern)",
+    "events": [
+      {
+        "id": "CASE-34-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-34-002",
+        "timestamp": "2026-01-02T12:00:03+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CASE-34-003",
+        "timestamp": "2026-01-02T12:00:06+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CASE-34-004",
+        "timestamp": "2026-01-02T12:00:09+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CASE-34-005",
+        "timestamp": "2026-01-02T12:00:12+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-35",
+    "focus_rule": "NET-002",
+    "expected_suspicious": false,
+    "description": "Routine isolated activity",
+    "events": [
+      {
+        "id": "CASE-35-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CASE-36",
+    "focus_rule": "NET-002",
+    "expected_suspicious": false,
+    "description": "Routine repeated activity spaced over time",
+    "events": [
+      {
+        "id": "CASE-36-001",
+        "timestamp": "2026-01-02T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-36-002",
+        "timestamp": "2026-01-02T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-36-003",
+        "timestamp": "2026-01-02T12:00:50+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-36-004",
+        "timestamp": "2026-01-02T12:01:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CASE-36-005",
+        "timestamp": "2026-01-02T12:01:40+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      }
+    ]
+  }
+]

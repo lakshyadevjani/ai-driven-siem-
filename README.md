@@ -10,7 +10,7 @@ This is an academic project, **not** an enterprise or production SIEM. Correlati
 
 ## What you can demonstrate
 
-- **Synthetic SOC lab**: 19 labelled fictional events, three deterministic alerts, ATT&CK hypothesis mapping, severity/status search, related-event timelines, persistent review history, false-positive disposition and JSON report export.
+- **Synthetic SOC lab**: 19 seeded fictional events, a 14-event sample batch, six deterministic rules, authenticated normalized ingestion, a 36-scenario synthetic evaluation, ATT&CK hypothesis mapping, severity/status search, related-event timelines, persistent review history, false-positive disposition and JSON report export.
 - **Local monitoring**: CPU, memory and disk metrics; optional Scapy IPv4 TCP/UDP connection metadata, with no payload storage or mandatory external lookups.
 - **Optional AI assistant**: explicit user-entered questions via Groq or local Ollama. Rules and triage operate without an API key.
 - **Security controls**: hashed passwords, session and CSRF protection, bounded authentication/chat requests, strict browser security headers, local-only default bind, SQL parameters and non-root container build.
@@ -38,20 +38,31 @@ Linux/macOS: activate with `source .venv/bin/activate` instead. Open <http://127
 3. Mark it **Investigating**, note how you would verify the account owner and session, and save.
 4. Reload the dashboard: the status, note and review history persist. Compare the separate network anomaly. Filter or search incidents by severity, status, source, target, rule or ATT&CK ID.
 5. Record a reason before marking a false positive; download its JSON report with matched evidence versus related context.
-6. Review the benign events as a negative control. No automated blocking or external requests occur.
+6. Load the example batch and select **Ingest & correlate**. Three additional candidate alerts appear. Repeat the import to verify duplicates are skipped. View the evaluation mistakes. No automated blocking or external requests occur.
 
 | Rule | Finding | Demo threshold |
 |---|---|---|
 | AUTH-001 | Repeated failed authentication | ≥5 failures for the same source/account within 60 seconds |
 | AUTH-002 | Success after repeated failures | Success for the same source/account within the failure window |
 | NET-001 | Multiple destination ports contacted | ≥8 distinct ports for the same source/destination within 60 seconds |
+| AUTH-003 | Multi-account failures | ≥5 distinct accounts for one source within 60 seconds |
+| AUTH-004 | Distributed failures | ≥4 distinct sources for one account within 60 seconds |
+| NET-002 | Multi-destination service activity | ≥5 distinct destinations for one source/port within 60 seconds |
 
-These thresholds are illustrative, not tuned for a production network. Rules alert once per rule/source/target in this fixed fixture; they are not a continuous live correlation engine. Legitimate users or authorized infrastructure scans can produce similar patterns. See [investigation guide](docs/SOC_INVESTIGATION.md). The ATT&CK technique mappings are analyst hypotheses: [T1110.001](https://attack.mitre.org/techniques/T1110/001/), [T1078](https://attack.mitre.org/techniques/T1078/), [T1046](https://attack.mitre.org/techniques/T1046/). Reports include the most recent 100 actual review changes; older changes remain in local SQLite. Reports can include local analyst notes, so share only intentionally.
+These thresholds are illustrative, not tuned for a production network. Rules use sliding event-time windows and a 60-second cooldown per correlation key. Each accepted batch re-correlates the bounded stored event set; the console refreshes every five seconds. This is not continuous raw packet/log collection. Legitimate users or authorized infrastructure scans can produce similar patterns. See [investigation guide](docs/SOC_INVESTIGATION.md). The ATT&CK technique mappings are analyst hypotheses: [T1110.001](https://attack.mitre.org/techniques/T1110/001/), [T1078](https://attack.mitre.org/techniques/T1078/), [T1046](https://attack.mitre.org/techniques/T1046/). Reports include the most recent 100 actual review changes; older changes remain in local SQLite. Reports can include local analyst notes, so share only intentionally.
+
+## Normalized ingestion and evaluation
+
+Use the dashboard importer (JSON array or JSONL, paste or select a file) or authenticated `POST /api/events/ingest` with `{"events":[...]}`, session cookie and CSRF token. The normalized schema is `id, timestamp, kind, src, target, port` (port only for connections). UTC seconds, canonical IPv4, event kinds `auth_failed/auth_success/connection`; demo accounts end in `@demo` and IPs are documentation-only. Omit raw message text, credentials and personal data. Batches are capped at 100 events and 16 KiB; the database at 2,000 events. Exact duplicates are no-ops, conflicting IDs and late timestamps are rejected atomically. New events must follow the last timestamp/ID, so archived/out-of-order logs require a separate offline normalization process. The importer does not prune existing records. Back up local data before starting a new database.
+
+The local live mode can opt in with `SIEM_LIVE_INGEST=1`; existing native metrics and optional Scapy capture still do not feed the correlation stream directly. Keep real metadata private. All ingestion requires an authenticated operator and rate limits apply.
+
+Run `python evaluation.py` for 36 independent, manually labeled fictional scenarios (172 events); any candidate alert counts as positive. Results: 12 TP, 6 FP, 12 TN, 6 FN; accuracy, precision, recall and F1 66.7%, FPR 33.3%. Cases include deliberately ambiguous benign bursts and missed sparse events. These are exercise results, not representative operational performance or model validation. `python examples/build_evaluation.py` regenerates the fixtures. The dashboard displays the confusion matrix counts and mistakes; the public browser demo applies the same six rules on fictional data only.
 
 ## Architecture
 
 ```text
-Synthetic JSON events ──> offline correlation ──> SQLite alerts + evidence
+Synthetic / normalized batches ──> correlation ──> SQLite alerts + evidence
                                                      │
 Optional local metrics / IPv4 metadata ──> SQLite ──> Flask JSON API
                                                      │
@@ -100,8 +111,8 @@ Previous release validation included 14 automated tests, real Gunicorn HTTP smok
 
 ## Limitations
 
-- No production readiness claim, remote collectors, live incident correlation, trained ML classification or automated response.
-- The default lab has simulated metrics and event data; no model evaluation or real-world detection accuracy is claimed.
+- No production readiness claim, remote collectors, continuous raw traffic/log correlation, trained ML classification or automated response.
+- The default lab has simulated metrics and event data; synthetic rule evaluation is included, but no real-world detection accuracy is claimed.
 - Live-mode native packet capture and external AI providers require a separate real-environment validation. No external integration is required by the offline test suite.
 - Local single-process rate controls are not a production rate-limiting service; use one worker. Local account registration is intended for a trusted lab, not an Internet-facing service.
 - Read [SECURITY.md](SECURITY.md) for the trust boundary.
