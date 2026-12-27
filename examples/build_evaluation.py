@@ -58,6 +58,34 @@ def cases():
     return result
 
 
+def challenge_cases():
+    """Second, fixed challenge set: boundary timing and unrelated interleaved activity."""
+    rows=[]
+    for rule,n,success,suspicious,benign in SPECS:
+        for label,span,split,description in [
+            (True,60,False,suspicious+" (exact 60-second boundary)"),
+            (True,61,False,suspicious+" (just outside the configured window)"),
+            (False,60,False,benign+" (boundary burst)"),
+            (False,40,True,"Unrelated legitimate events interleaved across distinct correlation keys"),
+        ]:
+            cid=f"CHALLENGE-{len(rows)+1:02d}"
+            events=make_events(rule,n,success=success,prefix=cid,start=BASE+timedelta(days=1))
+            for i,e in enumerate(events):
+                e["timestamp"]=(BASE+timedelta(days=1,seconds=i*span//(len(events)-1))).isoformat()
+                if split:
+                    if rule in ("AUTH-001","AUTH-002"):
+                        e["src"]=f"198.51.100.{20+i%2}"
+                        e["target"]=f"routine{i%2}@demo"
+                    elif rule=="AUTH-003":
+                        e["src"]=f"198.51.100.{20+i%2}"
+                    elif rule=="AUTH-004":
+                        e["target"]=f"routine{i%2}@demo"
+                    else:
+                        e["src"]=f"198.51.100.{20+i%2}"
+            rows.append(dict(id=cid,focus_rule=rule,expected_suspicious=label,description=description,events=events))
+    return rows
+
+
 def additional_batch():
     rows=[]
     for rule,n,offset in (("AUTH-003",5,0),("AUTH-004",4,120),("NET-002",5,240)):
@@ -66,5 +94,5 @@ def additional_batch():
 
 
 if __name__ == "__main__":
-    for name, data in [("evaluation_cases.json",cases()),("additional_events.json",additional_batch())]:
+    for name, data in [("evaluation_cases.json",cases()),("challenge_cases.json",challenge_cases()),("additional_events.json",additional_batch())]:
         (ROOT/name).write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")

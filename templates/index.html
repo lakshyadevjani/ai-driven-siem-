@@ -15,7 +15,7 @@
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow">Security operations</p><h1>Investigation console</h1><p class="muted">{{ 'Fictional authentication and network events. No live traffic or host information is collected in this mode.' if mode == 'demo' else 'Monitor local system metrics and opt-in IPv4 packet metadata. Normalized log ingestion is separately opt-in; local capture is not automatically correlated.' }}</p></div>
+    <div><p class="eyebrow">Security operations</p><h1>Investigation console</h1><p class="muted">{{ 'Fictional authentication and network events. No live traffic or host information is collected in this mode.' if mode == 'demo' else 'Monitor local system metrics and opt-in IPv4 packet metadata. Normalized log ingestion and native authentication collection are separately opt-in; packet capture is not automatically correlated.' }}</p></div>
     <span id="connection" role="status" class="muted">Connecting…</span>
   </section>
   <section class="stat-grid" aria-label="Investigation summary">
@@ -36,6 +36,14 @@
       <div id="incident-detail"><p class="muted">Select an incident to inspect its evidence or record an investigation decision.</p></div>
     </section>
   </div>
+  {% if mode == 'live' and ingest_enabled %}
+  <section class="panel"><h2>Local authentication collector</h2>
+    <p class="muted">Start the separate native CLI only on an authorized local host. This dashboard does not start or configure collection.</p>
+    <p id="collector-status" role="status" class="muted">Checking saved collector checkpoint…</p>
+    <div id="collector-stats" class="stat-grid"></div>
+    <p id="collector-checkpoint" class="muted"></p>
+  </section>
+  {% endif %}
   {% if ingest_enabled %}
   <section class="panel">
     <h2>Ingest normalized logs</h2>
@@ -47,9 +55,9 @@
     <div class="scroll-table"><table><thead><tr><th>UTC time</th><th>Event</th><th>Source</th><th>Target</th><th>Port</th></tr></thead><tbody id="normalized-logs"></tbody></table></div>
   </section>
   {% endif %}
-  <section class="panel"><h2>Detection evaluation</h2><p class="muted">Independent, manually labeled synthetic scenarios; any candidate alert counts as a positive. Not a production accuracy estimate.</p>
+  <section class="panel"><h2>Detection evaluation</h2><p class="muted">60 independently labeled synthetic scenarios (36 baseline + 24 challenges); any candidate alert counts as a positive in overall metrics. Not a production accuracy estimate.</p>
     <div id="evaluation-summary" class="stat-grid"></div><p id="evaluation-counts"></p>
-    <details><summary>Rule breakdown and misclassifications</summary><div class="scroll-table"><table><thead><tr><th>Focus rule</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th></tr></thead><tbody id="evaluation-rules"></tbody></table></div><div class="scroll-table"><table><thead><tr><th>Scenario</th><th>Expected</th><th>Outcome</th><th>Matched rules</th></tr></thead><tbody id="evaluation-misses"></tbody></table></div></details>
+    <details><summary>Rule breakdown and misclassifications</summary><p class="muted">Per-rule metrics require the named focus rule to fire.</p><div class="scroll-table"><table><thead><tr><th>Focus rule</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th></tr></thead><tbody id="evaluation-rules"></tbody></table></div><div class="scroll-table"><table><thead><tr><th>Scenario</th><th>Expected</th><th>Any-alert outcome</th><th>Focus outcome</th><th>Matched rules</th></tr></thead><tbody id="evaluation-misses"></tbody></table></div></details>
   </section>
   <section class="panel metrics">
     <div class="section-head"><div><h2>System metrics</h2><p class="muted">{{ 'Illustrative values; not measurements of a real machine.' if mode == 'demo' else 'Local environment · refreshed every five seconds' }}</p></div><span id="system-summary" class="muted"></span></div>

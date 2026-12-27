@@ -181,7 +181,7 @@ def test_ingestion_is_atomic_idempotent_and_preserves_reviews(app):
     distributed=next(a for a in alerts if a["rule"]=="AUTH-004")
     report=c.get("/api/alerts/"+distributed["id"]+"/report").json
     assert len({e["src"] for e in report["timeline"] if e["matched_evidence"]})==4
-    assert c.get("/api/evaluation").json["metrics"]["fn"]==6
+    assert c.get("/api/evaluation").json["metrics"]["fn"]==11
     reloaded=create_app(dict(app.config))
     c2=reloaded.test_client()
     with c2.session_transaction() as sess: sess["user_id"]=1

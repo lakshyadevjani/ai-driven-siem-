@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "CHALLENGE-01",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": true,
+    "description": "Repeated credential guessing candidate (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-01-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-01-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-01-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-01-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-01-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-02",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": true,
+    "description": "Repeated credential guessing candidate (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-02-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-02-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-02-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-02-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-02-005",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-03",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": false,
+    "description": "Approved test account verification (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-03-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-03-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-03-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-03-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-03-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-04",
+    "focus_rule": "AUTH-001",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-04-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-04-002",
+        "timestamp": "2026-01-03T12:00:10+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      },
+      {
+        "id": "CHALLENGE-04-003",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-04-004",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      },
+      {
+        "id": "CHALLENGE-04-005",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-05",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": true,
+    "description": "Simulated account misuse after failures (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-05-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-05-002",
+        "timestamp": "2026-01-03T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-05-003",
+        "timestamp": "2026-01-03T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-05-004",
+        "timestamp": "2026-01-03T12:00:36+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-05-005",
+        "timestamp": "2026-01-03T12:00:48+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-05-006",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-06",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": true,
+    "description": "Simulated account misuse after failures (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-06-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-06-002",
+        "timestamp": "2026-01-03T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-06-003",
+        "timestamp": "2026-01-03T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-06-004",
+        "timestamp": "2026-01-03T12:00:36+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-06-005",
+        "timestamp": "2026-01-03T12:00:48+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-06-006",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-07",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": false,
+    "description": "Owner mistypes password then signs in (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-07-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-07-002",
+        "timestamp": "2026-01-03T12:00:12+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-07-003",
+        "timestamp": "2026-01-03T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-07-004",
+        "timestamp": "2026-01-03T12:00:36+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-07-005",
+        "timestamp": "2026-01-03T12:00:48+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-07-006",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-08",
+    "focus_rule": "AUTH-002",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-08-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-08-002",
+        "timestamp": "2026-01-03T12:00:08+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      },
+      {
+        "id": "CHALLENGE-08-003",
+        "timestamp": "2026-01-03T12:00:16+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-08-004",
+        "timestamp": "2026-01-03T12:00:24+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      },
+      {
+        "id": "CHALLENGE-08-005",
+        "timestamp": "2026-01-03T12:00:32+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-08-006",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_success",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-09",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": true,
+    "description": "Simulated broad credential guesses across aliases (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-09-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CHALLENGE-09-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CHALLENGE-09-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CHALLENGE-09-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CHALLENGE-09-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-10",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": true,
+    "description": "Simulated broad credential guesses across aliases (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-10-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CHALLENGE-10-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CHALLENGE-10-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CHALLENGE-10-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CHALLENGE-10-005",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-11",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": false,
+    "description": "Shared client misconfiguration (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-11-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CHALLENGE-11-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CHALLENGE-11-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CHALLENGE-11-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CHALLENGE-11-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-12",
+    "focus_rule": "AUTH-003",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-12-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user0@demo"
+      },
+      {
+        "id": "CHALLENGE-12-002",
+        "timestamp": "2026-01-03T12:00:10+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user1@demo"
+      },
+      {
+        "id": "CHALLENGE-12-003",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user2@demo"
+      },
+      {
+        "id": "CHALLENGE-12-004",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user3@demo"
+      },
+      {
+        "id": "CHALLENGE-12-005",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user4@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-13",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": true,
+    "description": "Simulated distributed guesses against one alias (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-13-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-13-002",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-13-003",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-13-004",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-14",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": true,
+    "description": "Simulated distributed guesses against one alias (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-14-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-14-002",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-14-003",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-14-004",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-15",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": false,
+    "description": "Approved distributed identity test (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-15-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-15-002",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-15-003",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "user@demo"
+      },
+      {
+        "id": "CHALLENGE-15-004",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "user@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-16",
+    "focus_rule": "AUTH-004",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-16-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.20",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-16-002",
+        "timestamp": "2026-01-03T12:00:13+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.21",
+        "target": "routine1@demo"
+      },
+      {
+        "id": "CHALLENGE-16-003",
+        "timestamp": "2026-01-03T12:00:26+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.22",
+        "target": "routine0@demo"
+      },
+      {
+        "id": "CHALLENGE-16-004",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "auth_failed",
+        "src": "198.51.100.23",
+        "target": "routine1@demo"
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-17",
+    "focus_rule": "NET-001",
+    "expected_suspicious": true,
+    "description": "Simulated service enumeration on one host (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-17-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CHALLENGE-17-002",
+        "timestamp": "2026-01-03T12:00:08+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CHALLENGE-17-003",
+        "timestamp": "2026-01-03T12:00:17+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CHALLENGE-17-004",
+        "timestamp": "2026-01-03T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CHALLENGE-17-005",
+        "timestamp": "2026-01-03T12:00:34+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CHALLENGE-17-006",
+        "timestamp": "2026-01-03T12:00:42+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CHALLENGE-17-007",
+        "timestamp": "2026-01-03T12:00:51+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CHALLENGE-17-008",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-18",
+    "focus_rule": "NET-001",
+    "expected_suspicious": true,
+    "description": "Simulated service enumeration on one host (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-18-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CHALLENGE-18-002",
+        "timestamp": "2026-01-03T12:00:08+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CHALLENGE-18-003",
+        "timestamp": "2026-01-03T12:00:17+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CHALLENGE-18-004",
+        "timestamp": "2026-01-03T12:00:26+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CHALLENGE-18-005",
+        "timestamp": "2026-01-03T12:00:34+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CHALLENGE-18-006",
+        "timestamp": "2026-01-03T12:00:43+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CHALLENGE-18-007",
+        "timestamp": "2026-01-03T12:00:52+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CHALLENGE-18-008",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-19",
+    "focus_rule": "NET-001",
+    "expected_suspicious": false,
+    "description": "Approved inventory scan (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-19-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CHALLENGE-19-002",
+        "timestamp": "2026-01-03T12:00:08+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CHALLENGE-19-003",
+        "timestamp": "2026-01-03T12:00:17+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CHALLENGE-19-004",
+        "timestamp": "2026-01-03T12:00:25+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CHALLENGE-19-005",
+        "timestamp": "2026-01-03T12:00:34+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CHALLENGE-19-006",
+        "timestamp": "2026-01-03T12:00:42+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CHALLENGE-19-007",
+        "timestamp": "2026-01-03T12:00:51+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CHALLENGE-19-008",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-20",
+    "focus_rule": "NET-001",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-20-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8000
+      },
+      {
+        "id": "CHALLENGE-20-002",
+        "timestamp": "2026-01-03T12:00:05+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.30",
+        "port": 8001
+      },
+      {
+        "id": "CHALLENGE-20-003",
+        "timestamp": "2026-01-03T12:00:11+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8002
+      },
+      {
+        "id": "CHALLENGE-20-004",
+        "timestamp": "2026-01-03T12:00:17+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.30",
+        "port": 8003
+      },
+      {
+        "id": "CHALLENGE-20-005",
+        "timestamp": "2026-01-03T12:00:22+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8004
+      },
+      {
+        "id": "CHALLENGE-20-006",
+        "timestamp": "2026-01-03T12:00:28+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.30",
+        "port": 8005
+      },
+      {
+        "id": "CHALLENGE-20-007",
+        "timestamp": "2026-01-03T12:00:34+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 8006
+      },
+      {
+        "id": "CHALLENGE-20-008",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.30",
+        "port": 8007
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-21",
+    "focus_rule": "NET-002",
+    "expected_suspicious": true,
+    "description": "Simulated multi-host service discovery (exact 60-second boundary)",
+    "events": [
+      {
+        "id": "CHALLENGE-21-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-21-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-21-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-21-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-21-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-22",
+    "focus_rule": "NET-002",
+    "expected_suspicious": true,
+    "description": "Simulated multi-host service discovery (just outside the configured window)",
+    "events": [
+      {
+        "id": "CHALLENGE-22-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-22-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-22-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-22-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-22-005",
+        "timestamp": "2026-01-03T12:01:01+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-23",
+    "focus_rule": "NET-002",
+    "expected_suspicious": false,
+    "description": "Approved service availability check (boundary burst)",
+    "events": [
+      {
+        "id": "CHALLENGE-23-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-23-002",
+        "timestamp": "2026-01-03T12:00:15+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-23-003",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-23-004",
+        "timestamp": "2026-01-03T12:00:45+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-23-005",
+        "timestamp": "2026-01-03T12:01:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  },
+  {
+    "id": "CHALLENGE-24",
+    "focus_rule": "NET-002",
+    "expected_suspicious": false,
+    "description": "Unrelated legitimate events interleaved across distinct correlation keys",
+    "events": [
+      {
+        "id": "CHALLENGE-24-001",
+        "timestamp": "2026-01-03T12:00:00+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.30",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-24-002",
+        "timestamp": "2026-01-03T12:00:10+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.31",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-24-003",
+        "timestamp": "2026-01-03T12:00:20+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.32",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-24-004",
+        "timestamp": "2026-01-03T12:00:30+00:00",
+        "kind": "connection",
+        "src": "198.51.100.21",
+        "target": "192.0.2.33",
+        "port": 443
+      },
+      {
+        "id": "CHALLENGE-24-005",
+        "timestamp": "2026-01-03T12:00:40+00:00",
+        "kind": "connection",
+        "src": "198.51.100.20",
+        "target": "192.0.2.34",
+        "port": 443
+      }
+    ]
+  }
+]

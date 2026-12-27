@@ -56,7 +56,16 @@ def test_new_rules_and_repeat_cooldown():
 
 
 def test_evaluation_includes_misses():
-    from evaluation import evaluate
-    m = evaluate()["metrics"]
+    from evaluation import evaluate, CASE_FILE
+    m = evaluate(json.loads(CASE_FILE.read_text()))["metrics"]
     assert (m["tp"],m["fp"],m["tn"],m["fn"]) == (12,6,12,6)
     assert m["count"] == 36 and m["accuracy"] == 2/3
+
+def test_expanded_evaluation_distinguishes_any_alert_from_focus_rule():
+    from evaluation import evaluate
+    report=evaluate();m=report["metrics"]
+    assert (m["tp"],m["fp"],m["tn"],m["fn"],m["count"]) == (19,12,18,11,60)
+    assert report["event_count"]==304
+    assert report["by_focus_rule"]["AUTH-002"]["fn"]==2
+    case=next(r for r in report["results"] if r["focus_rule"]=="AUTH-002" and "just outside" in r["description"])
+    assert case["outcome"]=="TP" and case["focus_outcome"]=="FN" and case["rules"]==["AUTH-001"]

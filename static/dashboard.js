@@ -88,6 +88,16 @@ async function refreshInvestigation(){
   if(changed||!$('alerts').dataset.loaded){reconcileSelection();renderAlerts();renderDetail();$('alerts').dataset.loaded='yes';}
   if($('normalized-count')){$('normalized-count').textContent=events.length+' normalized events · latest 50 shown';table('normalized-logs',[...events].reverse().slice(0,50),['timestamp','kind','src','target','port']);}
 }
+async function refreshCollector(){
+ if(!$('collector-status'))return;
+ const data=await api('/api/collector-status'),summary=$('collector-stats');summary.replaceChildren();
+ if(!data.configured){$('collector-status').textContent='No native source configured. Manual normalized ingestion is available.';$('collector-checkpoint').textContent='';return;}
+ $('collector-status').textContent='Source: '+(data.source==='windows'?'Windows Security':'Linux SSH journal')+' · database reserved for native collection.';
+ for(const [label,key] of [['Native records examined','examined'],['Skipped / unsupported','skipped'],['Normalized events','accepted'],['Duplicate records','duplicates'],['Candidate alerts','new_alerts']]){
+  const card=node('article',undefined,'stat');card.append(node('span',label),node('strong',String(data[key])));summary.append(card);
+ }
+ $('collector-checkpoint').textContent='Next interval starts '+data.checkpoint_utc+' · last commit: '+(data.last_commit||'none')+'. A saved checkpoint is not proof the native process is running or that audit coverage is complete.';
+}
 async function showEvaluation(){
   const data=await api('/api/evaluation'),m=data.metrics,summary=$('evaluation-summary');
   summary.replaceChildren();
@@ -96,7 +106,7 @@ async function showEvaluation(){
   }
   $('evaluation-counts').textContent=m.count+' scenarios · '+data.event_count+' events · TP '+m.tp+' / FP '+m.fp+' / TN '+m.tn+' / FN '+m.fn;
   table('evaluation-rules',Object.entries(data.by_focus_rule).map(([rule,metrics])=>({rule,...metrics})),['rule','tp','fp','tn','fn']);
-  table('evaluation-misses',data.results.filter(r=>['FP','FN'].includes(r.outcome)).map(r=>({...r,expected:r.expected_suspicious?'Suspicious':'Benign',rules:r.rules.join(', ')||'—'})),['description','expected','outcome','rules']);
+  table('evaluation-misses',data.results.filter(r=>['FP','FN'].includes(r.outcome)||['FP','FN'].includes(r.focus_outcome)).map(r=>({...r,expected:r.expected_suspicious?'Suspicious':'Benign',focus_outcome:r.focus_rule+' · '+r.focus_outcome,rules:r.rules.join(', ')||'—'})),['description','expected','outcome','focus_outcome','rules']);
 }
 if($('ingest-form')){
  const status=$('ingest-status'),input=$('ingest-input');
@@ -111,6 +121,6 @@ if($('ingest-form')){
   }catch(err){status.textContent=err.message+' No changes applied.';}finally{ingesting=false;$('ingest-submit').disabled=false;await refreshInvestigation().catch(err=>{$('connection').textContent=err.message;});}
  });
 }
-async function poll(){if(polling)return;polling=true;try{await Promise.all([refreshMetrics(),refreshLogs(),refreshNetwork(),refreshInvestigation()]);$('connection').textContent='Connected · updated '+new Date().toLocaleTimeString();}catch(error){$('connection').textContent=error.message;}finally{polling=false;}}
+async function poll(){if(polling)return;polling=true;try{await Promise.all([refreshMetrics(),refreshLogs(),refreshNetwork(),refreshInvestigation(),refreshCollector()]);$('connection').textContent='Connected · updated '+new Date().toLocaleTimeString();}catch(error){$('connection').textContent=error.message;}finally{polling=false;}}
 async function init(){try{await Promise.all([refreshInvestigation(),showEvaluation()]);}catch(error){$('connection').textContent=error.message;}await poll();setInterval(poll,5000);}
 init();

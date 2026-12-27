@@ -22,6 +22,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from detections import detect, attack_mapping, event_order
 from ingestion import normalize_batch, merge_events, IngestError, MAX_EVENTS
 from evaluation import evaluate
+from collector_store import ensure_mode, public_status
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
@@ -111,6 +112,7 @@ def create_app(config=None):
             FOREIGN KEY(alert_id) REFERENCES alerts(id));
         CREATE INDEX IF NOT EXISTS idx_alert_reviews ON alert_reviews(alert_id,id);
         """)
+        ensure_mode(conn, mode)
         for table in ("logs", "network_requests", "metrics"):
             conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{table}_timestamp ON {table}(timestamp)")
         if mode == "demo":
@@ -371,6 +373,15 @@ def create_app(config=None):
         return jsonify(evaluate())
 
 
+    @app.get("/api/collector-status")
+    @login_required
+    def collector_status():
+        if mode != "live" or not ingest_enabled:
+            abort(404)
+        with db() as conn:
+            return jsonify(public_status(conn))
+
+
     @app.get("/api/example-batch")
     @login_required
     def example_batch():
@@ -393,6 +404,8 @@ def create_app(config=None):
             batch = normalize_batch(body["events"], synthetic=mode == "demo")
             with db() as conn:
                 conn.execute("BEGIN IMMEDIATE")
+                if mode == "live" and conn.execute("SELECT 1 FROM auth_collector WHERE singleton=1").fetchone():
+                    return jsonify(error="This live database is reserved for the native authentication collector. Use a separate database for manual imports."), 409
                 stored = normalized_events(conn)
                 merged, fresh, duplicates = merge_events(stored, batch)
                 for event in fresh:

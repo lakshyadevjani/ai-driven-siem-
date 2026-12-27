@@ -6,6 +6,7 @@ This is a single-machine, trusted-local-operator academic prototype. It is not d
 - Do not store secrets or user data in Git. The local database, .env, cached models and virtual environment are ignored.
 - Passwords use Werkzeug hashes. POSTs require a session CSRF token; the browser's default CSP blocks inline scripts and external resources. User-derived UI values are assigned as text.
 - The live monitoring path collects only authorized local IPv4 metadata if explicitly enabled. It retains 5,000 recent rows per live telemetry table as new records arrive; back up historical data before upgrade.
+- The explicit native authentication CLI is disabled by default; it requires a live database, local authorization, separate opt-in and stable private secret. It never modifies operating system audit policy or sends logs externally. Stored account names/record IDs are pseudonymized; source IPv4 metadata remains private and SQLite is not encrypted. Never publish the live database. Checkpoints are transactional but do not guarantee lossless collection.
 - Optional Groq/Ollama chat sends only the explicitly submitted question; no automatic log or IP enrichment requests occur.
 - Docker Compose binds localhost and drops capabilities; native capture requires separate permission. Jenkins is opt-in and its Docker socket is privileged.
 - Findings are heuristics, not a legal or security certification. Human review is required.
