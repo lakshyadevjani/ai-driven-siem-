@@ -10,7 +10,7 @@ This is an academic project, **not** an enterprise or production SIEM. Correlati
 
 ## What you can demonstrate
 
-- **Synthetic SOC lab**: 19 labelled fictional events, three deterministic alerts, evidence-linked investigation and persistent status/analyst notes.
+- **Synthetic SOC lab**: 19 labelled fictional events, three deterministic alerts, ATT&CK hypothesis mapping, severity/status search, related-event timelines, persistent review history, false-positive disposition and JSON report export.
 - **Local monitoring**: CPU, memory and disk metrics; optional Scapy IPv4 TCP/UDP connection metadata, with no payload storage or mandatory external lookups.
 - **Optional AI assistant**: explicit user-entered questions via Groq or local Ollama. Rules and triage operate without an API key.
 - **Security controls**: hashed passwords, session and CSRF protection, bounded authentication/chat requests, strict browser security headers, local-only default bind, SQL parameters and non-root container build.
@@ -36,8 +36,9 @@ Linux/macOS: activate with `source .venv/bin/activate` instead. Open <http://127
 1. Open the three seeded incidents. The data is generated, not captured.
 2. Select **Successful login after repeated failures**. Correlate the five preceding failed attempts and subsequent success using evidence IDs.
 3. Mark it **Investigating**, note how you would verify the account owner and session, and save.
-4. Reload the dashboard: the status and note persist. Compare the separate network anomaly.
-5. Review the benign events as a negative control. No automated blocking or external requests occur.
+4. Reload the dashboard: the status, note and review history persist. Compare the separate network anomaly. Filter or search incidents by severity, status, source, target, rule or ATT&CK ID.
+5. Record a reason before marking a false positive; download its JSON report with matched evidence versus related context.
+6. Review the benign events as a negative control. No automated blocking or external requests occur.
 
 | Rule | Finding | Demo threshold |
 |---|---|---|
@@ -45,7 +46,7 @@ Linux/macOS: activate with `source .venv/bin/activate` instead. Open <http://127
 | AUTH-002 | Success after repeated failures | Success for the same source/account within the failure window |
 | NET-001 | Multiple destination ports contacted | ≥8 distinct ports for the same source/destination within 60 seconds |
 
-These thresholds are illustrative, not tuned for a production network. Rules alert once per rule/source/target in this fixed fixture; they are not a continuous live correlation engine. Legitimate users or authorized infrastructure scans can produce similar patterns. See [investigation guide](docs/SOC_INVESTIGATION.md).
+These thresholds are illustrative, not tuned for a production network. Rules alert once per rule/source/target in this fixed fixture; they are not a continuous live correlation engine. Legitimate users or authorized infrastructure scans can produce similar patterns. See [investigation guide](docs/SOC_INVESTIGATION.md). The ATT&CK technique mappings are analyst hypotheses: [T1110.001](https://attack.mitre.org/techniques/T1110/001/), [T1078](https://attack.mitre.org/techniques/T1078/), [T1046](https://attack.mitre.org/techniques/T1046/). Reports include the most recent 100 actual review changes; older changes remain in local SQLite. Reports can include local analyst notes, so share only intentionally.
 
 ## Architecture
 
@@ -95,7 +96,7 @@ python -m pytest -q
 node --check static/dashboard.js
 ```
 
-Local validation: 14 automated tests, real Gunicorn HTTP smoke, and Chromium desktop/mobile investigation flows passed. The suite covers correlation thresholds, evidence, benign events, authentication, CSRF, limits, triage persistence, live/demo separation, and opt-in AI privacy. GitHub Actions also builds and checks the container health endpoint. The optional Jenkins profile provides a localhost-only Jenkins server (`docker compose --profile jenkins up -d`); the Jenkinsfile now tests, builds and smoke-checks instead of automatically deploying on every change. Docker socket access gives Jenkins powerful local permissions; never expose it to an untrusted network.
+Previous release validation included 14 automated tests, real Gunicorn HTTP smoke, and Chromium desktop/mobile investigation flows. The expanded automated suite additionally checks the ATT&CK mapping, false-positive changes, persistent review history, and authenticated JSON report. The suite covers correlation thresholds, evidence, benign events, authentication, CSRF, limits, triage persistence, live/demo separation, and opt-in AI privacy. GitHub Actions also builds and checks the container health endpoint. The optional Jenkins profile provides a localhost-only Jenkins server (`docker compose --profile jenkins up -d`); the Jenkinsfile now tests, builds and smoke-checks instead of automatically deploying on every change. Docker socket access gives Jenkins powerful local permissions; never expose it to an untrusted network.
 
 ## Limitations
 

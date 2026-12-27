@@ -19,7 +19,7 @@ import requests
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, render_template, redirect, session, url_for, flash, abort
 from werkzeug.security import check_password_hash, generate_password_hash
-from detections import detect
+from detections import detect, attack_mapping
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
@@ -98,6 +98,12 @@ def create_app(config=None):
         CREATE TABLE IF NOT EXISTS demo_events (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, payload TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'Open', note TEXT NOT NULL DEFAULT '', updated_at TEXT);
+        CREATE TABLE IF NOT EXISTS alert_reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, alert_id TEXT NOT NULL,
+            previous_status TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL,
+            analyst TEXT NOT NULL, reviewed_at TEXT NOT NULL,
+            FOREIGN KEY(alert_id) REFERENCES alerts(id));
+        CREATE INDEX IF NOT EXISTS idx_alert_reviews ON alert_reviews(alert_id,id);
         """)
         for table in ("logs", "network_requests", "metrics"):
             conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{table}_timestamp ON {table}(timestamp)")
@@ -319,18 +325,52 @@ def create_app(config=None):
                             for e in reversed(demo_events()) if e["kind"] == "connection"][offset:offset + PAGE_SIZE])
         return jsonify(rows("network_requests", "ip,type,country,summary,blacklisted,attacks,reports,timestamp", offset))
 
+    def alert_view(conn, row):
+        payload = json.loads(row["payload"])
+        history = [dict(r) for r in conn.execute(
+            "SELECT previous_status,status,note,analyst,reviewed_at FROM alert_reviews "
+            "WHERE alert_id=? ORDER BY id DESC LIMIT 100", (row["id"],))]
+        return {**payload, "attack": attack_mapping(payload.get("rule")),
+                "status": row["status"], "note": row["note"],
+                "updated_at": row["updated_at"], "review_history": history}
+
+
     @app.get("/api/alerts")
     @login_required
     def alerts():
         with db() as conn:
             result = conn.execute("SELECT * FROM alerts ORDER BY json_extract(payload,'$.timestamp') DESC").fetchall()
-        return jsonify([{**json.loads(r["payload"]), "status": r["status"], "note": r["note"],
-                         "updated_at": r["updated_at"]} for r in result])
+            return jsonify([alert_view(conn, row) for row in result])
+
 
     @app.get("/api/events")
     @login_required
     def events():
         return jsonify(demo_events() if mode == "demo" else [])
+
+
+    @app.get("/api/alerts/<alert_id>/report")
+    @login_required
+    def alert_report(alert_id):
+        if mode != "demo":
+            abort(404)
+        with db() as conn:
+            row = conn.execute("SELECT * FROM alerts WHERE id=?", (alert_id,)).fetchone()
+            if row is None:
+                abort(404)
+            alert = alert_view(conn, row)
+            stored = [json.loads(r["payload"]) for r in conn.execute("SELECT payload FROM demo_events")]
+        evidence = set(alert["evidence"])
+        timeline = sorted(
+            ({**e, "matched_evidence": e["id"] in evidence} for e in stored
+             if e["id"] in evidence or (e["src"] == alert["source"] and e["target"] == alert["target"])),
+            key=lambda e: (e["timestamp"], e["id"]))
+        response = jsonify(schema="siem-incident-report-v1", data_mode="synthetic",
+                           warning="Candidate finding; not proof of an attack. Analyst notes may be sensitive.",
+                           generated_at=timestamp(), alert=alert, timeline=timeline)
+        response.headers["Content-Disposition"] = f'attachment; filename="siem-incident-{row["id"]}.json"'
+        return response
+
 
     @app.post("/api/alerts/<alert_id>")
     @login_required
@@ -339,14 +379,24 @@ def create_app(config=None):
         if not isinstance(data, dict):
             abort(400)
         status, note = data.get("status"), data.get("note", "")
-        if status not in ("Open", "Investigating", "Resolved") or not isinstance(note, str) or len(note) > 500:
+        if status not in ("Open", "Investigating", "Resolved", "False positive") or not isinstance(note, str) or len(note) > 500:
             abort(400)
+        note = note.strip()
+        if status == "False positive" and not note:
+            return jsonify(error="Document the reason for dismissing this alert."), 400
         with db() as conn:
-            cursor = conn.execute("UPDATE alerts SET status=?,note=?,updated_at=? WHERE id=?",
-                                  (status, note, timestamp(), alert_id))
-            if cursor.rowcount != 1:
+            conn.execute("BEGIN IMMEDIATE")
+            current = conn.execute("SELECT status,note FROM alerts WHERE id=?", (alert_id,)).fetchone()
+            if current is None:
                 abort(404)
+            if current["status"] != status or current["note"] != note:
+                stamp = timestamp()
+                conn.execute("UPDATE alerts SET status=?,note=?,updated_at=? WHERE id=?",
+                             (status, note, stamp, alert_id))
+                conn.execute("INSERT INTO alert_reviews(alert_id,previous_status,status,note,analyst,reviewed_at) VALUES (?,?,?,?,?,?)",
+                             (alert_id, current["status"], status, note, session.get("username", "local operator"), stamp))
         return jsonify(status=status)
+
 
     @app.post("/chat")
     @login_required

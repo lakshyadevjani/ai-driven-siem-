@@ -23,10 +23,12 @@
     <article class="stat"><span>High severity · open</span><strong id="high-count" class="high-text">—</strong></article>
     <article class="stat"><span>Investigating</span><strong id="investigating-count">—</strong></article>
     <article class="stat"><span>Resolved</span><strong id="resolved-count">—</strong></article>
+    <article class="stat"><span>False positives</span><strong id="false-count">—</strong></article>
   </section>
   <div class="main-grid">
     <section class="panel">
-      <div class="section-head"><div><h2>Incidents</h2><p class="muted">Candidate findings, not confirmed compromises</p></div><label class="filter">Filter <select id="filter"><option value="All">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></label></div>
+      <div class="section-head"><div><h2>Incidents</h2><p class="muted">Candidate findings, not confirmed compromises</p></div><label class="filter">Filter <select id="filter"><option value="All">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option><option>False positive</option></select></label></div>
+      <div class="incident-filters"><label>Severity <select id="severity-filter"><option value="All">All severities</option><option>High</option><option>Medium</option><option>Low</option></select></label><label>Search incidents <input id="incident-query" type="search" maxlength="120" placeholder="Rule, source, target, technique"/></label></div>
       <div id="alerts" class="alert-list" aria-live="polite"><p class="muted">Loading incidents…</p></div>
     </section>
     <section class="panel evidence" aria-label="Incident evidence">

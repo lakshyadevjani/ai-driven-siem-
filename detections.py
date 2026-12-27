@@ -5,6 +5,18 @@ from hashlib import sha256
 
 WINDOW = 60
 
+# ATT&CK hypotheses, not verified attacker behavior or confirmed compromises.
+RULE_METADATA = {
+    "AUTH-001": {"id": "T1110.001", "name": "Password Guessing", "url": "https://attack.mitre.org/techniques/T1110/001/"},
+    "AUTH-002": {"id": "T1078", "name": "Valid Accounts", "url": "https://attack.mitre.org/techniques/T1078/"},
+    "NET-001": {"id": "T1046", "name": "Network Service Discovery", "url": "https://attack.mitre.org/techniques/T1046/"},
+}
+
+
+def attack_mapping(rule):
+    return dict(RULE_METADATA[rule]) if rule in RULE_METADATA else None
+
+
 
 def detect(events):
     """Return bounded, deterministic candidate alerts; evidence is not proof of compromise."""
@@ -23,7 +35,7 @@ def detect(events):
             "rule": rule, "severity": severity, "title": title,
             "timestamp": event["timestamp"], "source": event["src"],
             "target": event["target"], "evidence": ids,
-            "recommendation": action,
+            "recommendation": action, "attack": attack_mapping(rule),
         })
 
     def epoch(event):

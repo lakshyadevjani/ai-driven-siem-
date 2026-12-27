@@ -17,10 +17,12 @@ function counts() {
   $('high-count').textContent = alerts.filter(a=>a.severity==='High' && a.status==='Open').length;
   $('investigating-count').textContent = alerts.filter(a=>a.status==='Investigating').length;
   $('resolved-count').textContent = alerts.filter(a=>a.status==='Resolved').length;
+  $('false-count').textContent = alerts.filter(a=>a.status==='False positive').length;
 }
 function visibleAlerts() {
   const rank={High:0,Medium:1,Low:2};
-  return alerts.filter(a=>$('filter').value==='All'||a.status===$('filter').value)
+  const q=$('incident-query').value.trim().toLowerCase();
+  return alerts.filter(a=>($('filter').value==='All'||a.status===$('filter').value)&&($('severity-filter').value==='All'||a.severity===$('severity-filter').value)&&(!q||[a.title,a.rule,a.source,a.target,a.attack?.id,a.attack?.name].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(rank[a.severity]??9)-(rank[b.severity]??9)||b.timestamp.localeCompare(a.timestamp));
 }
 function reconcileSelection() {
@@ -42,10 +44,22 @@ function renderDetail() {
   const pane=$('incident-detail'), a=alerts.find(x=>x.id===selected); pane.replaceChildren();
   if (!a) {pane.append(node('p','Select an incident to inspect its evidence.','muted'));return;}
   pane.append(node('h3',a.title),node('p',a.rule+' · '+a.severity+' · '+a.status,'row-meta'),node('p',a.recommendation));
+  if(a.attack){const link=node('a',a.attack.id+' — '+a.attack.name);link.href=a.attack.url;link.target='_blank';link.rel='noopener noreferrer';const mapping=node('p','ATT&CK hypothesis: ','row-meta');mapping.append(link);pane.append(mapping);}
+  const report=node('a','Download incident JSON report');report.href='/api/alerts/'+encodeURIComponent(a.id)+'/report';report.className='report-link';pane.append(report);
   pane.append(node('h3','Evidence ('+a.evidence.length+' events)'));
   const ul=node('ul'); for(const id of a.evidence){const e=events.find(x=>x.id===id);ul.append(node('li',e?e.id+' · '+e.timestamp+' · '+e.message+(e.port?' · port '+e.port:''):id));}pane.append(ul);
+  const related=events.filter(e=>e.src===a.source&&e.target===a.target).sort((x,y)=>x.timestamp.localeCompare(y.timestamp)||x.id.localeCompare(y.id));
+  pane.append(node('h3','Related timeline ('+related.length+' events)'));
+  const timeline=node('ul',undefined,'incident-timeline');
+  for(const e of related)timeline.append(node('li',e.timestamp+' · '+e.message+' · '+(a.evidence.includes(e.id)?'Matched evidence':'Related context')));
+  pane.append(timeline);
+  pane.append(node('h3','Recent review history'));
+  const reviews=node('ul',undefined,'incident-timeline');
+  for(const row of a.review_history||[])reviews.append(node('li',row.reviewed_at+' · '+row.analyst+' · '+row.previous_status+' → '+row.status+' · '+row.note));
+  if(!reviews.children.length)reviews.append(node('li','No recorded review changes.'));
+  pane.append(reviews);
   const form=node('form',undefined,'triage'), label=node('label','Investigation status'), select=node('select');
-  for(const s of ['Open','Investigating','Resolved']){const option=node('option',s);option.value=s;option.selected=s===a.status;select.append(option);}label.append(select);
+  for(const s of ['Open','Investigating','Resolved','False positive']){const option=node('option',s);option.value=s;option.selected=s===a.status;select.append(option);}label.append(select);
   const noteLabel=node('label','Analyst note'), note=node('textarea');note.rows=3;note.maxLength=500;note.value=a.note||'';noteLabel.append(note);
   const btn=node('button','Save triage');btn.type='submit'; const status=node('p','','muted');status.setAttribute('role','status');
   form.append(label,noteLabel,btn,status);
@@ -63,7 +77,7 @@ async function refreshMetrics(){const m=await api('/system-info');for(const name
 function pageClick(id,fn){$(id).addEventListener('click',()=>{fn().catch(error=>{$('connection').textContent=error.message;});});}
 pageClick('log-prev',()=>{logPage=Math.max(1,logPage-1);return refreshLogs();});pageClick('log-next',()=>{logPage=Math.min(101,logPage+1);return refreshLogs();});
 pageClick('net-prev',()=>{networkPage=Math.max(1,networkPage-1);return refreshNetwork();});pageClick('net-next',()=>{networkPage=Math.min(101,networkPage+1);return refreshNetwork();});
-$('filter').addEventListener('change',()=>{reconcileSelection();renderAlerts();renderDetail();});
+for(const id of ['filter','severity-filter','incident-query']) $(id).addEventListener(id==='incident-query'?'input':'change',()=>{reconcileSelection();renderAlerts();renderDetail();});
 $('chat-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('chat-send');if(button.disabled)return;const input=$('chat-input');const message=input.value.trim();if(!message)return;button.disabled=true;input.value='';$('chat-box').append(node('p','You: '+message));try{const data=await api('/chat',{message});$('chat-box').append(node('p','Assistant: '+data.response));}catch(error){$('chat-box').append(node('p',error.message));}finally{button.disabled=false;while($('chat-box').children.length>20)$('chat-box').firstElementChild.remove();$('chat-box').scrollTop=$('chat-box').scrollHeight;}});
 async function poll(){if(polling)return;polling=true;try{await Promise.all([refreshMetrics(),refreshLogs(),refreshNetwork()]);$('connection').textContent='Connected · updated '+new Date().toLocaleTimeString();}catch(error){$('connection').textContent=error.message;}finally{polling=false;}}
 async function init(){try{[alerts,events]=await Promise.all([api('/api/alerts'),api('/api/events')]);reconcileSelection();renderAlerts();renderDetail();}catch(error){$('connection').textContent=error.message;}await poll();setInterval(poll,5000);}

@@ -127,3 +127,32 @@ def test_login_rate_limit(app):
     for _ in range(10):
         assert c.post("/login",data={"username":"missing","password":"incorrect","csrf_token":token(c)}).status_code==200
     assert c.post("/login",data={"username":"missing","password":"incorrect","csrf_token":token(c)}).status_code==429
+
+
+def test_false_positive_audit_and_report(app):
+    c = authenticated(app)
+    a = next(x for x in c.get("/api/alerts").json if x["rule"] == "AUTH-001")
+    base = "/api/alerts/" + a["id"]
+    assert a["attack"]["id"] == "T1110.001"
+    assert post(c, base, {"status": "False positive", "note": "  "}).status_code == 400
+    assert post(c, base, {"status": "Investigating", "note": "Review fictional login"}).status_code == 200
+    assert post(c, base, {"status": "False positive", "note": "Authorized test; fictional example"}).status_code == 200
+    assert post(c, base, {"status": "False positive", "note": "Authorized test; fictional example"}).status_code == 200
+    report = c.get(base + "/report")
+    assert report.status_code == 200 and "attachment" in report.headers["Content-Disposition"]
+    data = report.json
+    assert data["schema"] == "siem-incident-report-v1" and data["data_mode"] == "synthetic"
+    assert data["alert"]["status"] == "False positive"
+    history = data["alert"]["review_history"]
+    assert len(history) == 2 and history[0]["previous_status"] == "Investigating"
+    assert history[0]["analyst"] == "analyst"
+    assert sum(e["matched_evidence"] for e in data["timeline"]) == 5
+    assert len(data["timeline"]) == 6
+    assert app.test_client().get(base + "/report").status_code == 401
+    assert c.get("/api/alerts/missing/report").status_code == 404
+    reloaded = create_app(dict(app.config))
+    c2 = reloaded.test_client()
+    with c2.session_transaction() as sess:
+        sess["user_id"] = 1
+    saved = c2.get(base + "/report").json
+    assert saved["alert"]["status"] == "False positive" and len(saved["alert"]["review_history"]) == 2

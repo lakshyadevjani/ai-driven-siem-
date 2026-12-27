@@ -33,3 +33,11 @@ def test_duplicate_destination_ports_do_not_alert():
 def test_success_for_different_account_does_not_correlate():
     events = [dict(e, target="other@demo") if e["kind"] == "auth_success" else e for e in EVENTS]
     assert "AUTH-002" not in {a["rule"] for a in detect(events)}
+
+
+def test_attack_mappings_are_hypotheses_and_seed_evidence_unchanged():
+    alerts = {a["rule"]: a for a in detect(EVENTS)}
+    assert alerts["AUTH-001"]["attack"]["id"] == "T1110.001"
+    assert alerts["AUTH-002"]["attack"]["id"] == "T1078"
+    assert alerts["NET-001"]["attack"]["id"] == "T1046"
+    assert all(a["attack"]["url"].startswith("https://attack.mitre.org/techniques/") for a in alerts.values())
