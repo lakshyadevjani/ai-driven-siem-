@@ -22,7 +22,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from detections import detect, attack_mapping, event_order
 from ingestion import normalize_batch, merge_events, IngestError, MAX_EVENTS
 from evaluation import evaluate
-from collector_store import ensure_mode, public_status
+from collector_store import ensure_mode, public_status, service_activity
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
@@ -380,6 +380,15 @@ def create_app(config=None):
             abort(404)
         with db() as conn:
             return jsonify(public_status(conn))
+
+
+    @app.get("/api/service-activity")
+    @login_required
+    def service_activity_view():
+        if mode != "live" or not ingest_enabled:
+            abort(404)
+        with db() as conn:
+            return jsonify(service_activity(conn))
 
 
     @app.get("/api/example-batch")

@@ -85,3 +85,20 @@ def test_native_limit_and_command_error():
         args=command("windows",START,END)
         assert args[1:3]==["qe","Security"] and "/rd:false" in args and "/c:501" in args
         assert any("EventID=4624 or EventID=4625" in p for p in args)
+
+
+def test_windows_service_logons_without_ip_are_separate():
+    records = [windows_event(0, success=True, logon="5", ip="-"),
+               windows_event(1, logon="5", ip=""),
+               windows_event(2, logon="5", ip="192.0.2.88"),
+               windows_event(3, logon="3", ip="-"),
+               windows_event(4, logon="2", ip="-")]
+    result = parse_windows(windows_xml(*records), KEY, START, END)
+    assert (result.examined, result.skipped, len(result.events), len(result.service_events)) == (5, 2, 0, 3)
+    assert [e["kind"] for e in result.service_events] == ["auth_success", "auth_failed", "auth_failed"]
+    assert all(set(e) == {"id", "timestamp", "kind", "source", "logon_type", "target"} for e in result.service_events)
+    assert all(e["logon_type"] == 5 and e["source"] == "windows" for e in result.service_events)
+    assert len({e["target"] for e in result.service_events}) == 1
+    assert result.service_events == parse_windows(windows_xml(*records), KEY, START, END).service_events
+    assert not any(raw in str(result.service_events) for raw in ("DemoUser", "fictional-host", "192.0.2.88"))
+    assert detect(result.events) == []

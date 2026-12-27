@@ -91,10 +91,18 @@ async function refreshInvestigation(){
 async function refreshCollector(){
  if(!$('collector-status'))return;
  const data=await api('/api/collector-status'),summary=$('collector-stats');summary.replaceChildren();
+ $('service-activity').hidden=!data.configured||data.source!=='windows';
  if(!data.configured){$('collector-status').textContent='No native source configured. Manual normalized ingestion is available.';$('collector-checkpoint').textContent='';return;}
  $('collector-status').textContent='Source: '+(data.source==='windows'?'Windows Security':'Linux SSH journal')+' · database reserved for native collection.';
- for(const [label,key] of [['Native records examined','examined'],['Skipped / unsupported','skipped'],['Normalized events','accepted'],['Duplicate records','duplicates'],['Candidate alerts','new_alerts']]){
+ for(const [label,key] of [['Native records examined','examined'],['Skipped / unsupported','skipped'],['IP-based events','accepted'],['Duplicate records','duplicates'],['Candidate alerts','new_alerts']]){
   const card=node('article',undefined,'stat');card.append(node('span',label),node('strong',String(data[key])));summary.append(card);
+ }
+ if(data.source==='windows'){
+  for(const [label,key] of [['Service logon successes','service_successes'],['Service logon failures','service_failures']]){
+   const card=node('article',undefined,'stat');card.append(node('span',label),node('strong',String(data[key])));summary.append(card);
+  }
+  const observations=await api('/api/service-activity');
+  table('service-logs',observations.map(o=>({...o,kind:o.kind==='auth_success'?'Success':'Failed'})),['timestamp','kind','target','logon_type']);
  }
  $('collector-checkpoint').textContent='Next interval starts '+data.checkpoint_utc+' · last commit: '+(data.last_commit||'none')+'. A saved checkpoint is not proof the native process is running or that audit coverage is complete.';
 }

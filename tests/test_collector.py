@@ -129,3 +129,59 @@ def test_cli_requires_explicit_opt_in(monkeypatch):
         collect_auth.main()
     assert ex.value.code==2
     mock.assert_not_called()
+
+
+def test_windows_service_observations_upgrade_and_dashboard(tmp_path):
+    app=live_app(tmp_path);c=client(app);path=app.config["DB_PATH"]
+    prepare(path,"windows",KEY,START)
+    # Simulate a previously initialized database with a saved checkpoint.
+    commit_window(path,"windows",KEY,START,START+1,ReadResult([],1,1))
+    with sqlite3.connect(path) as conn:
+        conn.execute("DROP TABLE windows_service_events")
+    assert prepare(path,"windows",KEY,START)==START+1
+    result=parse_windows(windows_xml(windows_event(1,logon="5",ip="-",success=True),
+        windows_event(2,logon="5",ip=""),windows_event(3)),KEY,START+1,END)
+    saved=commit_window(path,"windows",KEY,START+1,END,result)
+    assert saved["service_accepted"]==2 and saved["accepted"]==1 and saved["total_events"]==3
+    assert saved["new_alerts"]==0
+    assert len(c.get("/api/events").json)==1 and c.get("/api/alerts").json==[]
+    status=c.get("/api/collector-status").json
+    assert status["service_successes"]==1 and status["service_failures"]==1
+    assert status["examined"]==4 and status["skipped"]==1
+    observations=c.get("/api/service-activity").json
+    assert observations==list(reversed(result.service_events))
+    assert app.test_client().get("/api/service-activity").status_code==401
+    assert b'Windows service authentication' in c.get("/").data
+    restarted=create_app(dict(app.config))
+    with local_db(path) as conn:
+        assert public_status(conn)["service_successes"]==1
+    assert prepare(path,"windows",KEY,START)==END
+    assert restarted.config["DB_PATH"]==path
+
+
+def test_service_validation_and_combined_capacity(tmp_path,monkeypatch):
+    import collector_store
+    app=live_app(tmp_path);path=app.config["DB_PATH"]
+    prepare(path,"windows",KEY,START)
+    result=parse_windows(windows_xml(windows_event(0,logon="5",ip="-",success=True),
+        windows_event(1)),KEY,START,END)
+    bad=dict(result.service_events[0],src="192.0.2.123")
+    with pytest.raises(SourceError,match="Invalid normalized Windows service"):
+        commit_window(path,"windows",KEY,START,END,ReadResult([],1,0,[bad]))
+    monkeypatch.setattr(collector_store,"MAX_EVENTS",1)
+    with pytest.raises(SourceError,match="capacity"):
+        commit_window(path,"windows",KEY,START,END,result)
+    with local_db(path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM windows_service_events").fetchone()[0]==0
+        assert conn.execute("SELECT COUNT(*) FROM ingested_events").fetchone()[0]==0
+        assert public_status(conn)["examined"]==0
+    assert prepare(path,"windows",KEY,START)==START
+    monkeypatch.setattr(collector_store,"MAX_EVENTS",2)
+    assert commit_window(path,"windows",KEY,START,END,result)["total_events"]==2
+
+
+def test_services_unavailable_in_demo(tmp_path):
+    app=create_app({"TESTING":True,"SIEM_MODE":"demo","DB_PATH":tmp_path/"demo.db","AI_PROVIDER":"disabled","CAPTURE":False})
+    c=app.test_client()
+    with c.session_transaction() as sess:sess["user_id"]=1
+    assert c.get("/api/service-activity").status_code==404

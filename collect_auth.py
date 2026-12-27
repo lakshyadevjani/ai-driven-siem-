@@ -35,7 +35,7 @@ def collect(source,key,path,lookback,window,follow,*,clock=time.time,sleep=time.
         result=reader(source,key,start,end)
         summary=commit_window(path,source,key,start,end,result)
         print(f"Through {stamp(end)} (exclusive): {summary['accepted']} accepted, "
-              f"{summary['skipped']} unsupported, {summary['duplicates']} duplicates, "
+              f"{summary['service_accepted']} service observations, {summary['skipped']} unsupported, {summary['duplicates']} duplicates, "
               f"{summary['new_alerts']} new candidate alerts, {summary['total_events']}/{summary['capacity']} stored.",flush=True)
         start=end
         if follow:

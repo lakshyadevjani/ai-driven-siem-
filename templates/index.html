@@ -42,6 +42,11 @@
     <p id="collector-status" role="status" class="muted">Checking saved collector checkpoint…</p>
     <div id="collector-stats" class="stat-grid"></div>
     <p id="collector-checkpoint" class="muted"></p>
+    <div id="service-activity" hidden>
+      <h3>Windows service authentication</h3>
+      <p class="muted">Latest 50 type 5 logons. Separate local activity; these observations do not generate IP-based alerts.</p>
+      <div class="scroll-table"><table><thead><tr><th>UTC time</th><th>Result</th><th>Account alias</th><th>Logon type</th></tr></thead><tbody id="service-logs"></tbody></table></div>
+    </div>
   </section>
   {% endif %}
   {% if ingest_enabled %}
