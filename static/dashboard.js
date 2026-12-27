@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const token = document.querySelector('meta[name="csrf-token"]').content;
 const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
+const hosted = document.body.dataset.publicDemo === "yes";
 let alerts = [], events = [], selected = null, logPage = 1, networkPage = 1;
 let polling = false, saving = false, ingesting = false, dirty = false;
 async function api(path, body) {
@@ -60,7 +61,10 @@ function renderDetail() {
   pane.append(reviews);
   const form=node('form',undefined,'triage'), label=node('label','Investigation status'), select=node('select');
   for(const s of ['Open','Investigating','Resolved','False positive']){const option=node('option',s);option.value=s;option.selected=s===a.status;select.append(option);}label.append(select);
-  const noteLabel=node('label','Analyst note'), note=node('textarea');note.rows=3;note.maxLength=500;note.value=a.note||'';noteLabel.append(note);
+  const noteLabel=node('label','Analyst note'), note=node(hosted?'select':'textarea');
+  if(hosted){for(const value of JSON.parse(document.querySelector('meta[name="public-notes"]').content)){const option=node('option',value||'Select a review note');option.value=value;note.append(option);}}
+  else{note.rows=3;note.maxLength=500;}
+  note.value=a.note||'';noteLabel.append(note);
   const btn=node('button','Save triage');btn.type='submit'; const status=node('p','','muted');status.setAttribute('role','status');
   form.append(label,noteLabel,btn,status);form.addEventListener('input',()=>{dirty=true;});
   form.addEventListener('submit',async e=>{e.preventDefault();if(saving||ingesting)return;saving=true;btn.disabled=true;try{await api('/api/alerts/'+a.id,{status:select.value,note:note.value});alerts=await api('/api/alerts');reconcileSelection();renderAlerts();renderDetail();$('connection').textContent='Triage saved';}catch(error){status.textContent=error.message;}finally{saving=false;btn.disabled=false;}});
@@ -78,7 +82,7 @@ function pageClick(id,fn){$(id).addEventListener('click',()=>{fn().catch(error=>
 pageClick('log-prev',()=>{logPage=Math.max(1,logPage-1);return refreshLogs();});pageClick('log-next',()=>{logPage=Math.min(101,logPage+1);return refreshLogs();});
 pageClick('net-prev',()=>{networkPage=Math.max(1,networkPage-1);return refreshNetwork();});pageClick('net-next',()=>{networkPage=Math.min(101,networkPage+1);return refreshNetwork();});
 for(const id of ['filter','severity-filter','incident-query']) $(id).addEventListener(id==='incident-query'?'input':'change',()=>{reconcileSelection();renderAlerts();renderDetail();});
-$('chat-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('chat-send');if(button.disabled)return;const input=$('chat-input');const message=input.value.trim();if(!message)return;button.disabled=true;input.value='';$('chat-box').append(node('p','You: '+message));try{const data=await api('/chat',{message});$('chat-box').append(node('p','Assistant: '+data.response));}catch(error){$('chat-box').append(node('p',error.message));}finally{button.disabled=false;while($('chat-box').children.length>20)$('chat-box').firstElementChild.remove();$('chat-box').scrollTop=$('chat-box').scrollHeight;}});
+$('chat-form')?.addEventListener('submit',async e=>{e.preventDefault();const button=$('chat-send');if(button.disabled)return;const input=$('chat-input');const message=input.value.trim();if(!message)return;button.disabled=true;input.value='';$('chat-box').append(node('p','You: '+message));try{const data=await api('/chat',{message});$('chat-box').append(node('p','Assistant: '+data.response));}catch(error){$('chat-box').append(node('p',error.message));}finally{button.disabled=false;while($('chat-box').children.length>20)$('chat-box').firstElementChild.remove();$('chat-box').scrollTop=$('chat-box').scrollHeight;}});
 async function refreshInvestigation(){
   if(ingesting||saving||dirty)return;
   const [nextAlerts,nextEvents]=await Promise.all([api('/api/alerts'),api('/api/events')]);
@@ -119,7 +123,7 @@ async function showEvaluation(){
 if($('ingest-form')){
  const status=$('ingest-status'),input=$('ingest-input');
  if($('load-example'))$('load-example').addEventListener('click',async()=>{try{input.value=JSON.stringify(await api('/api/example-batch'),null,2);status.textContent='Example loaded. Review before ingesting.';}catch(e){status.textContent=e.message;}});
- $('ingest-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>16384)throw Error('File exceeds 16 KiB.');input.value=await file.text();status.textContent='File loaded locally.';}catch(err){status.textContent=err.message;}e.target.value='';});
+ $('ingest-file')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>16384)throw Error('File exceeds 16 KiB.');input.value=await file.text();status.textContent='File loaded locally.';}catch(err){status.textContent=err.message;}e.target.value='';});
  $('ingest-form').addEventListener('submit',async e=>{
   e.preventDefault();if(ingesting||saving)return;
   if(dirty){status.textContent='Save your triage changes before ingesting.';return;}

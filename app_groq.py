@@ -17,16 +17,19 @@ from collections import OrderedDict
 import psutil
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, render_template, redirect, session, url_for, flash, abort
+from flask import Flask, jsonify, request, render_template, redirect, session, url_for, flash, abort, g, has_request_context
 from werkzeug.security import check_password_hash, generate_password_hash
 from detections import detect, attack_mapping, event_order
 from ingestion import normalize_batch, merge_events, IngestError, MAX_EVENTS
 from evaluation import evaluate
 from collector_store import ensure_mode, public_status, service_activity
+from public_sessions import PublicSessions
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
 MAX_ROWS = 5000
+PUBLIC_NOTES = ("", "Review the fictional account activity.", "Verify authorized maintenance.",
+                "Fictional exercise reviewed.", "Authorized activity in this fictional scenario.")
 PAGE_SIZE = 50
 USERNAME = re.compile(r"[A-Za-z0-9_.-]{3,48}\Z")
 
@@ -48,7 +51,7 @@ def create_app(config=None):
     app.config.update(
         SECRET_KEY=secret or secrets.token_hex(32),
         SIEM_MODE=mode, DATA_DIR=data_dir,
-        DB_PATH=None, CAPTURE=enabled("SIEM_CAPTURE"),
+        DB_PATH=None, PUBLIC_DEMO=False, CAPTURE=enabled("SIEM_CAPTURE"),
         LIVE_INGEST=enabled("SIEM_LIVE_INGEST"),
         ALLOW_REGISTRATION=enabled("SIEM_ALLOW_REGISTRATION", "1" if mode == "demo" else "0"),
         AI_PROVIDER=os.getenv("SIEM_AI_PROVIDER", "disabled").lower(),
@@ -71,15 +74,34 @@ def create_app(config=None):
         raise RuntimeError("Live mode requires a private FLASK_SECRET_KEY of at least 32 characters")
     if mode == "demo" and app.config["CAPTURE"]:
         raise ValueError("Packet capture is only available in explicitly configured live mode")
+    public_demo = app.config["PUBLIC_DEMO"]
+    if public_demo and (mode != "demo" or app.config["CAPTURE"] or app.config["LIVE_INGEST"]
+                        or app.config["ALLOW_REGISTRATION"] or app.config["AI_PROVIDER"] != "disabled"
+                        or not app.config["SESSION_COOKIE_SECURE"] or (not secret and not app.config["TESTING"])):
+        raise RuntimeError("Public demo requires isolated synthetic mode, secure cookies, private secret, and all live features disabled.")
+    pool = PublicSessions() if public_demo else None
+    if pool:
+        app.extensions["siem_public_sessions"] = pool
+        app.config["SESSION_COOKIE_NAME"] = "siem_demo"
     ingest_enabled = mode == "demo" or app.config["LIVE_INGEST"]
     event_table = "demo_events" if mode == "demo" else "ingested_events"
     db_path = Path(app.config["DB_PATH"] or Path(app.config["DATA_DIR"]) /
                    ("demo.db" if mode == "demo" else "system_metrics.db"))
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    app.config["DB_PATH"] = db_path
+    if not public_demo:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        app.config["DB_PATH"] = db_path
+    else:
+        app.config["DB_PATH"] = None
 
     @contextmanager
     def db():
+        if pool:
+            conn = getattr(g, "public_db", None) if has_request_context() else pool.template
+            if conn is None:
+                abort(401)
+            with conn:
+                yield conn
+            return
         conn = sqlite3.connect(db_path, timeout=10)
         conn.row_factory = sqlite3.Row
         try:
@@ -130,6 +152,8 @@ def create_app(config=None):
             conn.execute("DELETE FROM logs WHERE rowid IN (SELECT rowid FROM logs ORDER BY rowid DESC LIMIT -1 OFFSET ?)", (MAX_ROWS,))
 
     def add_user(username, password):
+        if public_demo:
+            raise ValueError("Public demo has no user accounts.")
         if not USERNAME.fullmatch(username) or not 12 <= len(password) <= 128:
             raise ValueError("Use a 3–48 character username and a 12–128 character password.")
         with db() as conn:
@@ -143,6 +167,35 @@ def create_app(config=None):
         return session["csrf"]
 
     app.jinja_env.globals["csrf_token"] = csrf_token
+
+    @app.before_request
+    def attach_public_workspace():
+        if not pool or request.endpoint in ("static", "health", None):
+            return
+        # Serialized access: a connection cannot be evicted during an active request.
+        pool.lock.acquire()
+        g.public_lock = True
+        key = session.get("user_id")
+        conn = pool.get(key)
+        if conn is None and request.endpoint == "home" and request.method == "GET":
+            if rate_limited(("public-new",), 120, 60):
+                return "Demo is busy. Please try again in a minute.", 429
+            session.clear()
+            key, conn = pool.create()
+            session["user_id"] = key
+            session["username"] = "Demo visitor"
+            session.permanent = True
+            csrf_token()
+        elif conn is None:
+            session.clear()
+        g.public_db = conn
+        if conn is not None and rate_limited(("public-request", key), 180, 60):
+            return jsonify(error="Demo request limit reached; wait a minute."), 429
+
+    @app.teardown_request
+    def release_public_workspace(error):
+        if pool and getattr(g, "public_lock", False):
+            pool.lock.release()
 
     @app.before_request
     def protect_post():
@@ -192,12 +245,20 @@ def create_app(config=None):
 
     @app.get("/health")
     def health():
+        if pool:
+            with pool.lock:
+                pool.template.execute("SELECT 1").fetchone()
+            return jsonify(status="ok", mode=mode, public_demo=True)
         with db() as conn:
             conn.execute("SELECT 1").fetchone()
         return jsonify(status="ok", mode=mode)
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
+        if public_demo:
+            if request.method != "GET":
+                abort(404)
+            return redirect(url_for("home"))
         if session.get("user_id"):
             return redirect(url_for("home"))
         if request.method == "POST":
@@ -245,13 +306,16 @@ def create_app(config=None):
     @app.post("/logout")
     @login_required
     def logout():
+        if pool:
+            pool.discard(session.get("user_id"))
         session.clear()
-        return redirect(url_for("login"))
+        return redirect(url_for("home" if public_demo else "login"))
 
     @app.get("/")
     @login_required
     def home():
-        return render_template("index.html", mode=mode, provider=app.config["AI_PROVIDER"], ingest_enabled=ingest_enabled)
+        return render_template("index.html", mode=mode, provider=app.config["AI_PROVIDER"], ingest_enabled=ingest_enabled,
+                               public_demo=public_demo, public_notes=PUBLIC_NOTES)
 
     def page():
         try:
@@ -411,6 +475,9 @@ def create_app(config=None):
             return jsonify(error="Send a JSON object containing only an events array."), 400
         try:
             batch = normalize_batch(body["events"], synthetic=mode == "demo")
+            if public_demo and batch != normalize_batch(json.loads(
+                    (ROOT / "examples/additional_events.json").read_text(encoding="utf-8")), synthetic=True):
+                return jsonify(error="Public demo accepts only the built-in fictional exercise."), 400
             with db() as conn:
                 conn.execute("BEGIN IMMEDIATE")
                 if mode == "live" and conn.execute("SELECT 1 FROM auth_collector WHERE singleton=1").fetchone():
@@ -466,6 +533,10 @@ def create_app(config=None):
         if status not in ("Open", "Investigating", "Resolved", "False positive") or not isinstance(note, str) or len(note) > 500:
             abort(400)
         note = note.strip()
+        if public_demo and note not in PUBLIC_NOTES:
+            return jsonify(error="Select one of the fictional review notes."), 400
+        if public_demo and rate_limited(("public-review", session["user_id"]), 20, 60):
+            return jsonify(error="Review rate limit reached."), 429
         if status == "False positive" and not note:
             return jsonify(error="Document the reason for dismissing this alert."), 400
         with db() as conn:
@@ -474,6 +545,8 @@ def create_app(config=None):
             if current is None:
                 abort(404)
             if current["status"] != status or current["note"] != note:
+                if public_demo and conn.execute("SELECT COUNT(*) FROM alert_reviews").fetchone()[0] >= 100:
+                    return jsonify(error="Demo review history is full. Reset your demo to continue."), 409
                 stamp = timestamp()
                 conn.execute("UPDATE alerts SET status=?,note=?,updated_at=? WHERE id=?",
                              (status, note, stamp, alert_id))
@@ -485,6 +558,8 @@ def create_app(config=None):
     @app.post("/chat")
     @login_required
     def chat():
+        if public_demo:
+            abort(404)
         data = request.get_json(silent=True)
         message = data.get("message") if isinstance(data, dict) else None
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
@@ -560,6 +635,12 @@ def create_app(config=None):
     if mode == "live" and not app.config["TESTING"]:
         threading.Thread(target=collect_metrics, daemon=True).start()
     return app
+
+
+def create_public_app():
+    """Render entrypoint: intentionally ignores any live data directory or AI configuration."""
+    return create_app(dict(PUBLIC_DEMO=True, SIEM_MODE="demo", CAPTURE=False, LIVE_INGEST=False,
+                           ALLOW_REGISTRATION=False, AI_PROVIDER="disabled", SESSION_COOKIE_SECURE=True))
 
 
 if __name__ == "__main__":

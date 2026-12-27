@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: lakshya-siem-lab
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --threads 2 --bind 0.0.0.0:$PORT 'app_groq:create_public_app()'
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: FLASK_SECRET_KEY
+        generateValue: true

@@ -2,20 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if public_demo %}<meta name="public-notes" content="{{ public_notes|tojson|forceescape }}">{% endif %}
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>AI-driven SIEM | Investigation Console</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='siem.css') }}">
   <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
 </head>
-<body data-mode="{{ mode }}" data-ingest-enabled="{{ 'yes' if ingest_enabled else 'no' }}">
+<body data-public-demo="{{ 'yes' if public_demo else 'no' }}" data-mode="{{ mode }}" data-ingest-enabled="{{ 'yes' if ingest_enabled else 'no' }}">
 <header class="topbar">
-  <div class="brand"><span class="brandmark" aria-hidden="true">SI</span><div><b>AI-driven SIEM</b><small>Single-host security console</small></div></div>
+  <div class="brand"><span class="brandmark" aria-hidden="true">SI</span><div><b>AI-driven SIEM</b><small>{{ 'Hosted investigation lab' if public_demo else 'Single-host security console' }}</small></div></div>
   <span class="mode"><i></i>{{ 'Synthetic lab' if mode == 'demo' else 'Local monitoring' }}</span>
-  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Sign out</button></form>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">{{ 'Reset my demo' if public_demo else 'Sign out' }}</button></form>
 </header>
 <main>
   <section class="intro">
     <div><p class="eyebrow">Security operations</p><h1>Investigation console</h1><p class="muted">{{ 'Fictional authentication and network events. No live traffic or host information is collected in this mode.' if mode == 'demo' else 'Monitor local system metrics and opt-in IPv4 packet metadata. Normalized log ingestion and native authentication collection are separately opt-in; packet capture is not automatically correlated.' }}</p></div>
+    {% if public_demo %}<p class="muted">No sign-in required. Your fictional exercise is isolated in memory and resets after an hour, capacity eviction, or a server restart. No private logs or personal information.</p>{% endif %}
     <span id="connection" role="status" class="muted">Connecting…</span>
   </section>
   <section class="stat-grid" aria-label="Investigation summary">
@@ -52,9 +54,9 @@
   {% if ingest_enabled %}
   <section class="panel">
     <h2>Ingest normalized logs</h2>
-    <p class="muted">JSON array or JSONL; 1–100 events, 16 KiB, 2,000 stored events. Append unique IDs in UTC event-time order. No raw messages or credentials. {% if mode == 'demo' %}Only fictional @demo aliases and documentation IPv4 addresses.{% else %}Local metadata only. Do not expose this console to the internet.{% endif %}</p>
-    <form id="ingest-form" class="triage"><label>Normalized events<textarea id="ingest-input" rows="6" maxlength="16384" spellcheck="false" required></textarea></label>
-      <div class="ingest-actions">{% if mode == 'demo' %}<button id="load-example" type="button" class="secondary">Load example batch</button>{% endif %}<button id="ingest-submit" type="submit">Ingest &amp; correlate</button><label>Choose JSON / JSONL file<input id="ingest-file" type="file" accept=".json,.jsonl,.ndjson"></label></div>
+    {% if public_demo %}<p class="muted">Load the built-in fictional exercise, then run the real correlation engine. Custom uploads are disabled in the hosted demo.</p>{% else %}<p class="muted">JSON array or JSONL; 1–100 events, 16 KiB, 2,000 stored events. Append unique IDs in UTC event-time order. No raw messages or credentials. {% if mode == 'demo' %}Only fictional @demo aliases and documentation IPv4 addresses.{% else %}Local metadata only. Do not expose this console to the internet.{% endif %}</p>{% endif %}
+    <form id="ingest-form" class="triage"><label>Normalized events<textarea id="ingest-input" rows="6" maxlength="16384" spellcheck="false" required {{ 'readonly' if public_demo else '' }}></textarea></label>
+      <div class="ingest-actions">{% if mode == 'demo' %}<button id="load-example" type="button" class="secondary">Load example batch</button>{% endif %}<button id="ingest-submit" type="submit">Ingest &amp; correlate</button>{% if not public_demo %}<label>Choose JSON / JSONL file<input id="ingest-file" type="file" accept=".json,.jsonl,.ndjson"></label>{% endif %}</div>
       <p id="ingest-status" role="status" class="muted"></p>
     </form><p id="normalized-count" class="muted"></p>
     <div class="scroll-table"><table><thead><tr><th>UTC time</th><th>Event</th><th>Source</th><th>Target</th><th>Port</th></tr></thead><tbody id="normalized-logs"></tbody></table></div>
@@ -76,12 +78,13 @@
     <section class="panel"><div class="section-head"><h2>{{ 'Synthetic event log' if mode == 'demo' else 'System logs' }}</h2><span id="log-page" class="muted"></span></div><div class="scroll-table"><table><thead><tr><th>UTC time</th><th>Event</th></tr></thead><tbody id="logs"></tbody></table></div><div class="pagination"><button id="log-prev" class="secondary">Previous</button><button id="log-next" class="secondary">Next</button></div></section>
     <section class="panel"><div class="section-head"><h2>Network metadata</h2><span id="network-page" class="muted"></span></div><div class="scroll-table"><table><thead><tr><th>Source</th><th>Destination / port</th><th>Reputation</th></tr></thead><tbody id="network"></tbody></table></div><div class="pagination"><button id="net-prev" class="secondary">Previous</button><button id="net-next" class="secondary">Next</button></div></section>
   </div>
-  <section class="panel chat">
+  {% if not public_demo %}<section class="panel chat">
     <div class="section-head"><div><h2>AI investigation assistant</h2><p class="muted">Optional provider: {{ provider }}. Only text you explicitly send is transmitted. Do not enter private logs, secrets or personal information.</p></div></div>
     <div id="chat-box" role="log" aria-live="polite" class="chat-box"></div>
     <form id="chat-form"><label for="chat-input" class="sr-only">Ask a defensive security question</label><input id="chat-input" maxlength="1000" placeholder="What should I verify before closing an alert?" required><button id="chat-send" type="submit" {{ 'disabled' if provider == 'disabled' else '' }}>Ask assistant</button></form>
     {% if provider == 'disabled' %}<p class="muted">AI is disabled. All detection and triage features work offline.</p>{% endif %}
   </section>
+  {% endif %}
   <footer>Academic prototype · Rule-based detection · No autonomous response</footer>
 </main>
 </body>

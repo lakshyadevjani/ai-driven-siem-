@@ -12,3 +12,7 @@ This is a single-machine, trusted-local-operator academic prototype. It is not d
 - Findings are heuristics, not a legal or security certification. Human review is required.
 
 Report suspected vulnerabilities privately to the repository owner; do not post credentials or sensitive traces in public issues.
+
+### Hosted public demonstration
+
+The dedicated `create_public_app()` factory forces synthetic-only configuration, secure session cookies, CSRF checks, no credentials/registration, disabled outbound AI and native collection, fixed fictional import and note allowlists, and an isolated process-local SQLite database for each guest. The host is not a log collector. Guest state is bounded (64 workspaces, one-hour maximum lifetime, 100 review changes each); a restart/eviction/reset discards it. The app's rate limits and single-worker design are for a small educational demo, not a production-grade availability boundary. Do not enter real data or connect a local database.

@@ -147,3 +147,11 @@ Previous release validation included 14 automated tests, real Gunicorn HTTP smok
 - Live-mode native authentication, packet capture and external AI providers require separate real-environment validation. No external integration is required by the offline test suite.
 - Local single-process rate controls are not a production rate-limiting service; use one worker. Local account registration is intended for a trusted lab, not an Internet-facing service.
 - Read [SECURITY.md](SECURITY.md) for the trust boundary.
+
+## Public hosted investigation lab
+
+`render.yaml` deploys the **same Flask correlation, evidence, review, and report APIs** with a dedicated public-safe entrypoint. On Render, use the Free web service blueprint (no disk/database) or configure the Python web service from this repo with the start command in the blueprint and a generated private `FLASK_SECRET_KEY`. Health check: `/health`. Keep exactly one Gunicorn worker because the guest state is process-local.
+
+Visitors need no account. Each browser receives a separate, bounded in-memory SQLite workspace seeded with the fictional dataset. It permits the built-in 14-event exercise and preset review notes only; custom files, registration, live ingestion, host telemetry, packet capture, native collection, and external AI are disabled. Reports contain fictional evidence. Workspaces expire after one hour, may be evicted at the 64-session capacity, and reset on a restart or the visitor's Reset my demo action. No guest data or telemetry is intentionally retained in a database on the server. Hosting access logs may still contain request metadata. Free hosting may sleep or restart. This is an educational demonstration, not a multi-tenant production SOC platform.
+
+Local Windows/Linux collection and the original local Flask modes remain separately configured. Do not deploy a local database, `.env`, or raw Security logs to the public service.
